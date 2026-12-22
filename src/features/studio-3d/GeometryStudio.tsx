@@ -122,6 +122,25 @@ export default function GeometryStudio() {
     scene.add(transform.getHelper());
     transformRef.current = transform;
 
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDown: { x: number; y: number } | null = null;
+    const onPointerDown = (event: PointerEvent) => { pointerDown = { x: event.clientX, y: event.clientY }; };
+    const onPointerUp = (event: PointerEvent) => {
+      if (!pointerDown) return;
+      const moved = Math.hypot(event.clientX-pointerDown.x,event.clientY-pointerDown.y);
+      pointerDown = null;
+      if (moved > 5 || transform.dragging) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+      raycaster.setFromCamera(pointer,camera);
+      const hits = raycaster.intersectObjects(Array.from(pointMeshes.current.values()),false);
+      const id = hits[0]?.object.userData.pointId as string | undefined;
+      if (id) setSelectedPoint(id);
+    };
+    renderer.domElement.addEventListener("pointerdown",onPointerDown);
+    renderer.domElement.addEventListener("pointerup",onPointerUp);
+
     const resize = () => {
       const w = host.clientWidth, h = Math.max(host.clientHeight, 1);
       camera.aspect = w / h;
@@ -141,6 +160,8 @@ export default function GeometryStudio() {
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      renderer.domElement.removeEventListener("pointerdown",onPointerDown);
+      renderer.domElement.removeEventListener("pointerup",onPointerUp);
       orbit.dispose();
       transform.dispose();
       renderer.dispose();
