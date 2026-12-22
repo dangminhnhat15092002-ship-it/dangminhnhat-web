@@ -13,8 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Cổng học liệu & Công cụ trực quan Tin học",
-  description: "Công cụ học tập và mô phỏng hình học không gian 3D tương tác.",
+  title: "Cổng học liệu & Công cụ trực quan",
+  description:
+    "Phòng học Toán tương tác với mô hình trực quan, bài luyện tập và công cụ học tập trên trình duyệt.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
