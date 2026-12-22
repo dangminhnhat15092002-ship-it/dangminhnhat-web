@@ -43,6 +43,7 @@ export default function Studio3DWorkspace() {
   } | null>(null);
 
   const [objects, setObjects] = useState<SceneObjectData[]>([]);
+  const objectIdCounterRef = useRef(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<TransformMode>("translate");
   const [activeView, setActiveView] = useState<PlaneView>("3D");
@@ -238,7 +239,7 @@ export default function Studio3DWorkspace() {
     if (!scene) return;
 
     const preset = SHAPE_PRESETS.find((p) => p.kind === kind)!;
-    const id = `${kind}-${Date.now()}`;
+    const id = `${kind}-${++objectIdCounterRef.current}`;
     const position: [number, number, number] = dropPos || [0, 0.8, 0];
 
     const geometry = createGeometry(kind);
