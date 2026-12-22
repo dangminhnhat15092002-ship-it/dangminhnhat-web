@@ -199,7 +199,12 @@ export default function GeometryStudio() {
       mesh.position.set(p.x, p.y, p.z);
       (mesh.material as THREE.MeshStandardMaterial).color.set(p.color);
       let label = pointLabels.current.get(p.id);
-      if (!label) {
+      if (!label || label.userData.labelText !== p.name) {
+        if (label) {
+          group.remove(label);
+          (label.material as THREE.SpriteMaterial).map?.dispose();
+          (label.material as THREE.Material).dispose();
+        }
         const canvas = document.createElement("canvas"); canvas.width = 256; canvas.height = 96;
         const ctx = canvas.getContext("2d");
         if (ctx) {
@@ -211,6 +216,7 @@ export default function GeometryStudio() {
         const texture = new THREE.CanvasTexture(canvas);
         const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
         label = new THREE.Sprite(material); label.scale.set(0.7, 0.26, 1);
+        label.userData.labelText = p.name;
         group.add(label); pointLabels.current.set(p.id, label);
       }
       label.position.set(p.x + 0.16, p.y + 0.2, p.z);
@@ -527,7 +533,8 @@ export default function GeometryStudio() {
           </div>}
 
           {selected && <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-3">
-            <p className="mb-1 text-xs font-semibold text-slate-200">Thông tin điểm {selected.name}</p>
+            <p className="mb-2 text-xs font-semibold text-slate-200">Thông tin điểm đang chọn</p>
+            <label className="mb-2 block text-[10px] text-slate-400">Tên điểm<input type="text" value={selected.name} onChange={(e)=>setModel(prev=>({...prev,points:prev.points.map(p=>p.id===selected.id?{...p,name:e.target.value}:p)}))} className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white outline-none focus:border-blue-500"/></label>
             <p className="font-mono text-xs text-slate-300">({fmt(selected.x)}; {fmt(selected.y)}; {fmt(selected.z)})</p>
             <p className="mt-1 text-[10px] text-slate-500">Tọa độ được tính theo hệ trục Oxyz.</p>
           </div>}
