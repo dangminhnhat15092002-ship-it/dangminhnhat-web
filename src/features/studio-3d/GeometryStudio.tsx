@@ -240,11 +240,20 @@ export default function GeometryStudio() {
 
   useEffect(() => { transformRef.current?.setTranslationSnap(snap ? 0.5 : null); }, [snap]);
 
+  const coordinateKey = (id: string, axis: "x" | "y" | "z") => `${id}:${axis}`;
   const updatePoint = (id: string, axis: "x" | "y" | "z", value: string) => {
-    if (value.trim() === "") return;
-    const n = Number(value);
-    if (!Number.isFinite(n)) return;
-    setModel((prev) => ({ ...prev, points: prev.points.map((p) => p.id === id ? { ...p, [axis]: n } : p) }));
+    setCoordinateDraft((prev) => ({ ...prev, [coordinateKey(id, axis)]: value }));
+  };
+  const commitPoint = (id: string, axis: "x" | "y" | "z") => {
+    const key = coordinateKey(id, axis);
+    const raw = coordinateDraft[key];
+    if (raw !== undefined && raw.trim() !== "") {
+      const n = Number(raw);
+      if (Number.isFinite(n)) {
+        setModel((prev) => ({ ...prev, points: prev.points.map((p) => p.id === id ? { ...p, [axis]: n } : p) }));
+      }
+    }
+    setCoordinateDraft((prev) => { const next = { ...prev }; delete next[key]; return next; });
   };
 
   const addPoint = () => {
