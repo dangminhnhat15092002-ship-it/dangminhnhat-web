@@ -23,14 +23,14 @@ export default function HomePage() {
           >
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-base text-blue-300">
-                1. Tạo hình trên trục tọa độ 3D
+                1. Phòng dựng hình học không gian 3D
               </h2>
               <span className="text-xs bg-blue-600/20 text-blue-300 px-2.5 py-1 rounded-full">
                 Mở công cụ →
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-1.5">
-              Kéo thả khối hình mẫu vào hệ trục Oxyz, xoay góc trực tiếp, quan sát hình chiếu qua các lớp mặt phẳng Oxy, Oxz, Oyz.
+              Dựng tứ diện, hình chóp, lăng trụ, hình lập phương; thêm điểm, nhập tọa độ tự do, nối cạnh và thay đổi độ dài trực tiếp trong không gian 3D.
             </p>
           </Link>
         </div>
