@@ -73,6 +73,10 @@ export default function GeometryStudio() {
   useEffect(() => {
     const host = mountRef.current;
     if (!host) return;
+    const pointMeshMap = pointMeshes.current;
+    const pointLabelMap = pointLabels.current;
+    const edgeLineMap = edgeLines.current;
+    const faceMeshMap = faceMeshes.current;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#0b1220");
     sceneRef.current = scene;
@@ -106,7 +110,7 @@ export default function GeometryStudio() {
 
     const transform = new TransformControls(camera, renderer.domElement);
     transform.setMode("translate");
-    transform.setTranslationSnap(snap ? 0.5 : null);
+    transform.setTranslationSnap(null);
     transform.addEventListener("dragging-changed", (event) => { orbit.enabled = !event.value; });
     transform.addEventListener("objectChange", () => {
       const obj = transform.object;
@@ -140,10 +144,10 @@ export default function GeometryStudio() {
       orbit.dispose();
       transform.dispose();
       renderer.dispose();
-      pointMeshes.current.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
-      pointLabels.current.forEach((s) => { (s.material as THREE.SpriteMaterial).map?.dispose(); (s.material as THREE.Material).dispose(); });
-      edgeLines.current.forEach((l) => { l.geometry.dispose(); (l.material as THREE.Material).dispose(); });
-      faceMeshes.current.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
+      pointMeshMap.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
+      pointLabelMap.forEach((s) => { (s.material as THREE.SpriteMaterial).map?.dispose(); (s.material as THREE.Material).dispose(); });
+      edgeLineMap.forEach((l) => { l.geometry.dispose(); (l.material as THREE.Material).dispose(); });
+      faceMeshMap.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
       pointMeshes.current.clear(); pointLabels.current.clear(); edgeLines.current.clear(); faceMeshes.current.clear();
       if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
       sceneRef.current = null; cameraRef.current = null; rendererRef.current = null; orbitRef.current = null; transformRef.current = null;
