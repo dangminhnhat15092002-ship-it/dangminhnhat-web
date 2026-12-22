@@ -60,6 +60,7 @@ export default function GeometryStudio() {
   const [showLabels, setShowLabels] = useState(true);
   const [snap, setSnap] = useState(false);
   const [edgeLengthDraft, setEdgeLengthDraft] = useState<Record<string, string>>({});
+  const [coordinateDraft, setCoordinateDraft] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
   const selected = model.points.find((p) => p.id === selectedPoint) ?? null;
 
@@ -370,7 +371,7 @@ export default function GeometryStudio() {
                 <button onClick={()=>removePoint(p.id)} title="Xóa điểm" className="rounded px-2 py-1 text-xs text-rose-300 hover:bg-rose-500/15">Xóa</button>
               </div>
               <div className="grid grid-cols-3 gap-2">
-                {(["x","y","z"] as const).map((axis)=><label key={axis} className="text-[10px] font-semibold uppercase text-slate-400">{axis}<input type="number" step="any" value={p[axis]} onChange={(e)=>updatePoint(p.id,axis,e.target.value)} className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white outline-none focus:border-blue-500"/></label>)}
+                {(["x","y","z"] as const).map((axis)=><label key={axis} className="text-[10px] font-semibold uppercase text-slate-400">{axis}<input type="number" step="any" value={coordinateDraft[coordinateKey(p.id,axis)] ?? String(p[axis])} onChange={(e)=>updatePoint(p.id,axis,e.target.value)} onBlur={()=>commitPoint(p.id,axis)} onKeyDown={(e)=>{if(e.key==="Enter") (e.currentTarget as HTMLInputElement).blur();}} className="mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-white outline-none focus:border-blue-500"/></label>)}
               </div>
               {selectedPoint===p.id && <p className="mt-2 text-[10px] text-blue-200">Đang chọn · Kéo bộ điều khiển trong khung 3D để di chuyển điểm.</p>}
             </div>)}
