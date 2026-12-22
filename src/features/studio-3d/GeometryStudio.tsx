@@ -7,11 +7,14 @@ import { TransformControls } from "three/examples/jsm/controls/TransformControls
 
 type Point3D = { id: string; name: string; x: number; y: number; z: number; color: string };
 type Edge3D = { id: string; a: string; b: string; color: string; dashed: boolean };
-type Model = { name: string; points: Point3D[]; edges: Edge3D[] };
+type Face3D = { id: string; a: string; b: string; c: string; color: string };
+type Model = { name: string; points: Point3D[]; edges: Edge3D[]; faces: Face3D[] };
 
 const COLORS = ["#38bdf8", "#f59e0b", "#34d399", "#f472b6", "#a78bfa", "#fb7185"];
 const makeId = () => `p-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const edgeId = (a: string, b: string) => [a, b].sort().join("--");
+const faceId = (a: string, b: string, c: string) => [a, b, c].sort().join("--");
+const makeFaces = (triples: [string, string, string][]): Face3D[] => triples.map(([a,b,c]) => ({ id: faceId(a,b,c), a,b,c, color: "#38bdf8" }));
 
 function buildPreset(kind: string): Model {
   const point = (name: string, x: number, y: number, z: number, i: number): Point3D =>
@@ -23,18 +26,18 @@ function buildPreset(kind: string): Model {
       point("A", -2, 0, -2, 0), point("B", 2, 0, -2, 1), point("C", 2, 0, 2, 2), point("D", -2, 0, 2, 3),
       point("A′", -2, 4, -2, 4), point("B′", 2, 4, -2, 5), point("C′", 2, 4, 2, 0), point("D′", -2, 4, 2, 1),
     ];
-    return { name: "Hình lập phương", points: p, edges: connect([["A","B"],["B","C"],["C","D"],["D","A"],["A′","B′"],["B′","C′"],["C′","D′"],["D′","A′"],["A","A′"],["B","B′"],["C","C′"],["D","D′"]]) };
+    return { name: "Hình lập phương", points: p, edges: connect([["A","B"],["B","C"],["C","D"],["D","A"],["A′","B′"],["B′","C′"],["C′","D′"],["D′","A′"],["A","A′"],["B","B′"],["C","C′"],["D","D′"]]), faces: makeFaces([["A","B","C"],["A","C","D"],["A′","B′","C′"],["A′","C′","D′"],["A","B","B′"],["A","B′","A′"],["B","C","C′"],["B","C′","B′"],["C","D","D′"],["C","D′","C′"],["D","A","A′"],["D","A′","D′"]]) };
   }
   if (kind === "pyramid") {
     const p = [point("A",-2,0,-2,0),point("B",2,0,-2,1),point("C",2,0,2,2),point("D",-2,0,2,3),point("S",0,4,0,4)];
-    return { name: "Hình chóp tứ giác", points: p, edges: connect([["A","B"],["B","C"],["C","D"],["D","A"],["S","A"],["S","B"],["S","C"],["S","D"]]) };
+    return { name: "Hình chóp tứ giác", points: p, edges: connect([["A","B"],["B","C"],["C","D"],["D","A"],["S","A"],["S","B"],["S","C"],["S","D"]]), faces: makeFaces([["A","B","C"],["A","C","D"],["S","A","B"],["S","B","C"],["S","C","D"],["S","D","A"]]) };
   }
   if (kind === "prism") {
     const p = [point("A",-2,0,-1,0),point("B",2,0,-1,1),point("C",0,0,2,2),point("A′",-2,3,-1,3),point("B′",2,3,-1,4),point("C′",0,3,2,5)];
-    return { name: "Lăng trụ tam giác", points: p, edges: connect([["A","B"],["B","C"],["C","A"],["A′","B′"],["B′","C′"],["C′","A′"],["A","A′"],["B","B′"],["C","C′"]]) };
+    return { name: "Lăng trụ tam giác", points: p, edges: connect([["A","B"],["B","C"],["C","A"],["A′","B′"],["B′","C′"],["C′","A′"],["A","A′"],["B","B′"],["C","C′"]]), faces: makeFaces([["A","B","C"],["A′","B′","C′"],["A","B","B′"],["A","B′","A′"],["B","C","C′"],["B","C′","B′"],["C","A","A′"],["C","A′","C′"]]) };
   }
   const p = [point("A",-2,0,-1,0),point("B",2,0,-1,1),point("C",0,0,2,2),point("S",0,4,0,3)];
-  return { name: "Tứ diện", points: p, edges: connect([["A","B"],["B","C"],["C","A"],["S","A"],["S","B"],["S","C"]]) };
+  return { name: "Tứ diện", points: p, edges: connect([["A","B"],["B","C"],["C","A"],["S","A"],["S","B"],["S","C"]]), faces: makeFaces([["A","B","C"],["S","A","B"],["S","B","C"],["S","C","A"]]) };
 }
 
 const distance = (a: Point3D, b: Point3D) => Math.hypot(a.x-b.x, a.y-b.y, a.z-b.z);
@@ -50,11 +53,12 @@ export default function GeometryStudio() {
   const pointMeshes = useRef(new Map<string, THREE.Mesh>());
   const pointLabels = useRef(new Map<string, THREE.Sprite>());
   const edgeLines = useRef(new Map<string, THREE.Line>());
+  const faceMeshes = useRef(new Map<string, THREE.Mesh>());
   const groupRef = useRef<THREE.Group | null>(null);
 
   const [model, setModel] = useState<Model>(() => buildPreset("tetra"));
   const [selectedPoint, setSelectedPoint] = useState<string | null>("A");
-  const [activeTab, setActiveTab] = useState<"points" | "edges">("points");
+  const [activeTab, setActiveTab] = useState<"points" | "edges" | "faces">("points");
   const [view, setView] = useState("3D");
   const [showGrid, setShowGrid] = useState(true);
   const [showLabels, setShowLabels] = useState(true);
@@ -139,7 +143,8 @@ export default function GeometryStudio() {
       pointMeshes.current.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
       pointLabels.current.forEach((s) => { (s.material as THREE.SpriteMaterial).map?.dispose(); (s.material as THREE.Material).dispose(); });
       edgeLines.current.forEach((l) => { l.geometry.dispose(); (l.material as THREE.Material).dispose(); });
-      pointMeshes.current.clear(); pointLabels.current.clear(); edgeLines.current.clear();
+      faceMeshes.current.forEach((m) => { m.geometry.dispose(); (m.material as THREE.Material).dispose(); });
+      pointMeshes.current.clear(); pointLabels.current.clear(); edgeLines.current.clear(); faceMeshes.current.clear();
       if (renderer.domElement.parentNode === host) host.removeChild(renderer.domElement);
       sceneRef.current = null; cameraRef.current = null; rendererRef.current = null; orbitRef.current = null; transformRef.current = null;
     };
@@ -210,7 +215,29 @@ export default function GeometryStudio() {
       if (e.dashed) line.computeLineDistances();
       (line.material as THREE.LineBasicMaterial | THREE.LineDashedMaterial).color.set(e.color);
     }
-  }, [model.points, model.edges, pointMap, showLabels]);
+    const faceWanted = new Set(model.faces.map((f) => f.id));
+    for (const [id, mesh] of faceMeshes.current) {
+      if (!faceWanted.has(id)) {
+        group.remove(mesh); mesh.geometry.dispose(); (mesh.material as THREE.Material).dispose(); faceMeshes.current.delete(id);
+      }
+    }
+    for (const face of model.faces) {
+      const a = pointMap.get(face.a), b = pointMap.get(face.b), d = pointMap.get(face.c);
+      if (!a || !b || !d) continue;
+      let mesh = faceMeshes.current.get(face.id);
+      if (!mesh) {
+        const material = new THREE.MeshBasicMaterial({ color: face.color, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
+        mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+        mesh.renderOrder = 1;
+        group.add(mesh); faceMeshes.current.set(face.id, mesh);
+      }
+      mesh.geometry.dispose();
+      mesh.geometry = new THREE.BufferGeometry();
+      mesh.geometry.setAttribute("position", new THREE.Float32BufferAttribute([a.x,a.y,a.z,b.x,b.y,b.z,d.x,d.y,d.z], 3));
+      mesh.geometry.computeVertexNormals();
+      (mesh.material as THREE.MeshBasicMaterial).color.set(face.color);
+    }
+  }, [model.points, model.edges, model.faces, pointMap, showLabels]);
 
   useEffect(() => {
     const transform = transformRef.current;
@@ -269,6 +296,14 @@ export default function GeometryStudio() {
     setSelectedPoint(null); setNotice(p ? `Đã xóa điểm ${p.name} và các cạnh liên quan` : "");
   };
 
+  const addFace = (a: string, b: string, d: string) => {
+    if (!a || !b || !d || new Set([a,b,d]).size !== 3) { setNotice("Hãy chọn ba điểm khác nhau để tạo mặt tam giác."); return; }
+    const id = faceId(a,b,d);
+    if (model.faces.some((f) => f.id === id)) { setNotice("Mặt tam giác này đã tồn tại."); return; }
+    setModel((prev) => ({ ...prev, faces: [...prev.faces, { id, a,b,c:d, color: "#38bdf8" }] }));
+    setNotice("Đã tạo mặt tam giác bán trong suốt.");
+  };
+
   const addEdge = (a: string, b: string) => {
     if (!a || !b || a === b) { setNotice("Hãy chọn hai điểm khác nhau."); return; }
     const id = edgeId(a, b);
@@ -305,8 +340,8 @@ export default function GeometryStudio() {
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result)) as Model;
-        if (!parsed || !Array.isArray(parsed.points) || !Array.isArray(parsed.edges) || parsed.points.some((p) => !p.id || !p.name || ![p.x,p.y,p.z].every(Number.isFinite)) || parsed.edges.some((e) => !parsed.points.some((p) => p.id === e.a) || !parsed.points.some((p) => p.id === e.b))) throw new Error("invalid");
-        setModel(parsed); setSelectedPoint(parsed.points[0]?.id ?? null); setNotice("Đã mở mô hình.");
+        if (!parsed || !Array.isArray(parsed.points) || !Array.isArray(parsed.edges) || !Array.isArray(parsed.faces ?? []) || parsed.points.some((p) => !p.id || !p.name || ![p.x,p.y,p.z].every(Number.isFinite)) || parsed.edges.some((e) => !parsed.points.some((p) => p.id === e.a) || !parsed.points.some((p) => p.id === e.b))) throw new Error("invalid");
+        setModel({ ...parsed, faces: parsed.faces ?? [] }); setSelectedPoint(parsed.points[0]?.id ?? null); setNotice("Đã mở mô hình.");
       } catch { setNotice("File không đúng định dạng mô hình 3D của công cụ."); }
     };
     reader.readAsText(file);
@@ -315,6 +350,9 @@ export default function GeometryStudio() {
   const resetCamera = () => setView("3D");
   const [edgeStart, setEdgeStart] = useState("");
   const [edgeEnd, setEdgeEnd] = useState("");
+  const [faceA, setFaceA] = useState("");
+  const [faceB, setFaceB] = useState("");
+  const [faceC, setFaceC] = useState("");
 
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] flex-col bg-slate-950 text-slate-100">
@@ -371,6 +409,7 @@ export default function GeometryStudio() {
           <div className="flex gap-1 rounded-lg bg-slate-800 p-1">
             <button onClick={()=>setActiveTab("points")} className={`flex-1 rounded-md py-2 text-xs ${activeTab==="points"?"bg-blue-600 text-white":"text-slate-300"}`}>Điểm ({model.points.length})</button>
             <button onClick={()=>setActiveTab("edges")} className={`flex-1 rounded-md py-2 text-xs ${activeTab==="edges"?"bg-blue-600 text-white":"text-slate-300"}`}>Cạnh ({model.edges.length})</button>
+            <button onClick={()=>setActiveTab("faces")} className={`flex-1 rounded-md py-2 text-xs ${activeTab==="faces"?"bg-blue-600 text-white":"text-slate-300"}`}>Mặt ({model.faces.length})</button>
           </div>
 
           {activeTab==="points" ? <div className="space-y-2">
@@ -405,6 +444,16 @@ export default function GeometryStudio() {
               <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400"><span>Đoạn thẳng {e.a} → {e.b}</span><label className="flex items-center gap-1"><input type="checkbox" checked={e.dashed} onChange={(ev)=>setModel(prev=>({...prev,edges:prev.edges.map(x=>x.id===e.id?{...x,dashed:ev.target.checked}:x)}))}/> Nét đứt</label></div>
               <p className="mt-1 text-[10px] text-slate-500">Hiện tại: {fmt(distance(pointMap.get(e.a)!,pointMap.get(e.b)!))} đơn vị</p>
             </div>)}
+          </div> : <div className="space-y-3">
+            <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-3">
+              <p className="mb-2 text-xs font-semibold">Tạo mặt tam giác bằng ba điểm</p>
+              <div className="grid grid-cols-3 gap-2">
+                {[{v:faceA,s:setFaceA,label:"A"},{v:faceB,s:setFaceB,label:"B"},{v:faceC,s:setFaceC,label:"C"}].map((item,i)=><select key={i} value={item.v} onChange={(e)=>item.s(e.target.value)} aria-label={`Điểm ${item.label}`} className="min-w-0 rounded-md border border-slate-700 bg-slate-950 p-2 text-xs"><option value="">Điểm {item.label}</option>{model.points.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>)}
+              </div>
+              <button onClick={()=>addFace(faceA,faceB,faceC)} className="mt-2 w-full rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold hover:bg-blue-500">＋ Tạo mặt phẳng tam giác</button>
+            </div>
+            {model.faces.length===0 && <p className="text-xs text-slate-400">Chưa có mặt. Chọn ba điểm để tạo một mặt tam giác.</p>}
+            {model.faces.map((f)=><div key={f.id} className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2 text-xs"><span>{pointMap.get(f.a)?.name} · {pointMap.get(f.b)?.name} · {pointMap.get(f.c)?.name}</span><button onClick={()=>setModel(prev=>({...prev,faces:prev.faces.filter(x=>x.id!==f.id)}))} className="text-rose-300 hover:text-rose-200">Xóa</button></div>)}
           </div>}
 
           {selected && <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-3">
