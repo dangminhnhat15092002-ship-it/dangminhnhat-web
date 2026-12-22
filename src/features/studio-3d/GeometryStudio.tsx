@@ -380,6 +380,7 @@ export default function GeometryStudio() {
     camera.near = Math.max(distance / 1000, 0.01);
     camera.far = Math.max(distance * 100, 1000);
     camera.updateProjectionMatrix();
+    orbit.maxDistance = Math.max(distance * 5, 100);
     orbit.target.copy(center);
     orbit.update();
   };
