@@ -390,7 +390,7 @@ export default function GeometryStudio() {
               <div className="flex items-center gap-2">
                 <span className="text-[10px] text-slate-400">Độ dài</span>
                 <input type="number" min="0.001" step="any" value={edgeLengthDraft[e.id] ?? fmt(distance(pointMap.get(e.a)!,pointMap.get(e.b)!))} onChange={(ev)=>setEdgeLengthDraft(prev=>({...prev,[e.id]:ev.target.value}))} className="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs"/>
-                <button onClick={()=>{setEdgeLength(e,edgeLengthDraft[e.id] ?? fmt(distance(pointMap.get(e.a)!,pointMap.get(e.b)!)));setEdgeLengthDraft(prev=>({...prev,[e.id]:""}));}} className="rounded-md bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold hover:bg-emerald-500">Áp dụng</button>
+                <button onClick={()=>{setEdgeLength(e,edgeLengthDraft[e.id] ?? fmt(distance(pointMap.get(e.a)!,pointMap.get(e.b)!)));setEdgeLengthDraft(prev=>{const next={...prev};delete next[e.id];return next;});}} className="rounded-md bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold hover:bg-emerald-500">Áp dụng</button>
               </div>
               <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400"><span>Đoạn thẳng {e.a} → {e.b}</span><label className="flex items-center gap-1"><input type="checkbox" checked={e.dashed} onChange={(ev)=>setModel(prev=>({...prev,edges:prev.edges.map(x=>x.id===e.id?{...x,dashed:ev.target.checked}:x)}))}/> Nét đứt</label></div>
               <p className="mt-1 text-[10px] text-slate-500">Hiện tại: {fmt(distance(pointMap.get(e.a)!,pointMap.get(e.b)!))} đơn vị</p>
