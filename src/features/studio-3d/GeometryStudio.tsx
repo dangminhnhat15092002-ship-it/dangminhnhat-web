@@ -366,6 +366,24 @@ export default function GeometryStudio() {
     reader.readAsText(file);
   };
 
+  const fitView = () => {
+    const camera = cameraRef.current, orbit = orbitRef.current;
+    if (!camera || !orbit || model.points.length === 0) return;
+    const bounds = new THREE.Box3();
+    model.points.forEach((p) => bounds.expandByPoint(new THREE.Vector3(p.x,p.y,p.z)));
+    const center = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
+    const largest = Math.max(size.x,size.y,size.z,1);
+    const distance = (largest / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))) * 1.65;
+    const direction = new THREE.Vector3(1,0.75,1).normalize();
+    camera.position.copy(center).addScaledVector(direction,Math.max(distance,3));
+    camera.near = Math.max(distance / 1000, 0.01);
+    camera.far = Math.max(distance * 100, 1000);
+    camera.updateProjectionMatrix();
+    orbit.target.copy(center);
+    orbit.update();
+  };
+
   const resetCamera = () => setView("3D");
   const [edgeStart, setEdgeStart] = useState("");
   const [edgeEnd, setEdgeEnd] = useState("");
@@ -380,6 +398,7 @@ export default function GeometryStudio() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-3 py-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {["3D","Oxy","Oxz","Oyz"].map((v) => <button key={v} onClick={() => setView(v)} className={`rounded-lg px-3 py-2 text-xs font-medium ${view===v ? "bg-blue-600 text-white" : "bg-slate-800 text-slate-300 hover:bg-slate-700"}`}>{v==="3D"?"Phối cảnh":v}</button>)}
+          <button onClick={fitView} className="rounded-lg bg-slate-800 px-3 py-2 text-xs hover:bg-slate-700">Vừa khung hình</button>
           <button onClick={resetCamera} className="rounded-lg bg-slate-800 px-3 py-2 text-xs hover:bg-slate-700">Đặt lại góc nhìn</button>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
