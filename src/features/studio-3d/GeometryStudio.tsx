@@ -283,6 +283,21 @@ export default function GeometryStudio() {
     setCoordinateDraft((prev) => { const next = { ...prev }; delete next[key]; return next; });
   };
 
+  const createMidpoint = () => {
+    const a = pointMap.get(midpointA), b = pointMap.get(midpointB);
+    if (!a || !b || a.id === b.id) { setNotice("Hãy chọn hai điểm khác nhau để tạo trung điểm."); return; }
+    const baseName = "M";
+    let name = baseName, suffix = 1;
+    while (model.points.some((p) => p.name === name)) name = `${baseName}${++suffix}`;
+    const p: Point3D = { id: makeId(), name, x: (a.x+b.x)/2, y: (a.y+b.y)/2, z: (a.z+b.z)/2, color: "#fbbf24" };
+    const edges = [
+      { id: edgeId(a.id,p.id), a:a.id, b:p.id, color:"#fbbf24", dashed:false },
+      { id: edgeId(p.id,b.id), a:p.id, b:b.id, color:"#fbbf24", dashed:false },
+    ];
+    setModel((prev) => ({ ...prev, points:[...prev.points,p], edges:[...prev.edges,...edges] }));
+    setSelectedPoint(p.id); setNotice(`Đã tạo trung điểm ${name} của ${a.name}${b.name}.`);
+  };
+
   const addPoint = () => {
     const name = `P${model.points.length + 1}`;
     const p: Point3D = { id: makeId(), name, x: 0, y: 0, z: 0, color: COLORS[model.points.length % COLORS.length] };
@@ -353,6 +368,8 @@ export default function GeometryStudio() {
   const [faceA, setFaceA] = useState("");
   const [faceB, setFaceB] = useState("");
   const [faceC, setFaceC] = useState("");
+  const [midpointA, setMidpointA] = useState("");
+  const [midpointB, setMidpointB] = useState("");
 
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] flex-col bg-slate-950 text-slate-100">
@@ -423,6 +440,14 @@ export default function GeometryStudio() {
               </div>
               {selectedPoint===p.id && <p className="mt-2 text-[10px] text-blue-200">Đang chọn · Kéo bộ điều khiển trong khung 3D để di chuyển điểm.</p>}
             </div>)}
+            <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-3">
+              <p className="mb-2 text-xs font-semibold">Tạo trung điểm đoạn thẳng</p>
+              <div className="grid grid-cols-2 gap-2">
+                <select value={midpointA} onChange={(e)=>setMidpointA(e.target.value)} className="min-w-0 rounded-md border border-slate-700 bg-slate-950 p-2 text-xs"><option value="">Điểm A</option>{model.points.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+                <select value={midpointB} onChange={(e)=>setMidpointB(e.target.value)} className="min-w-0 rounded-md border border-slate-700 bg-slate-950 p-2 text-xs"><option value="">Điểm B</option>{model.points.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+              </div>
+              <button onClick={createMidpoint} className="mt-2 w-full rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold hover:bg-amber-500">Tạo trung điểm M</button>
+            </div>
             <button onClick={addPoint} className="w-full rounded-lg border border-dashed border-slate-600 py-2 text-xs text-slate-300 hover:border-blue-500 hover:text-white">＋ Thêm điểm</button>
           </div> : activeTab==="edges" ? <div className="space-y-3">
             <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-3">
