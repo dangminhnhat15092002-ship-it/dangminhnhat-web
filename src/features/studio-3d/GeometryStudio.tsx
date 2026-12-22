@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
@@ -292,7 +292,7 @@ export default function GeometryStudio() {
 
   const removePoint = (id: string) => {
     const p = pointMap.get(id);
-    setModel((prev) => ({ ...prev, points: prev.points.filter((x) => x.id !== id), edges: prev.edges.filter((e) => e.a !== id && e.b !== id) }));
+    setModel((prev) => ({ ...prev, points: prev.points.filter((x) => x.id !== id), edges: prev.edges.filter((e) => e.a !== id && e.b !== id), faces: prev.faces.filter((f) => f.a !== id && f.b !== id && f.c !== id) }));
     setSelectedPoint(null); setNotice(p ? `Đã xóa điểm ${p.name} và các cạnh liên quan` : "");
   };
 
@@ -424,7 +424,7 @@ export default function GeometryStudio() {
               {selectedPoint===p.id && <p className="mt-2 text-[10px] text-blue-200">Đang chọn · Kéo bộ điều khiển trong khung 3D để di chuyển điểm.</p>}
             </div>)}
             <button onClick={addPoint} className="w-full rounded-lg border border-dashed border-slate-600 py-2 text-xs text-slate-300 hover:border-blue-500 hover:text-white">＋ Thêm điểm</button>
-          </div> : <div className="space-y-3">
+          </div> : activeTab==="edges" ? <div className="space-y-3">
             <div className="rounded-xl border border-slate-700 bg-slate-800/60 p-3">
               <p className="mb-2 text-xs font-semibold">Tạo cạnh bằng hai điểm</p>
               <div className="grid grid-cols-2 gap-2">
