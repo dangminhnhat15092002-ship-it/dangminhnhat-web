@@ -1,13 +1,14 @@
 "use client";
 
 import { createContext, useContext, useState } from "react";
+import type { ReactNode } from "react";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
 
 const SearchContext = createContext("");
 export function useToolSearch() { return useContext(SearchContext); }
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+export default function AppShell({ children }: { children: ReactNode }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   return (
