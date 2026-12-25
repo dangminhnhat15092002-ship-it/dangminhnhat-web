@@ -3,144 +3,489 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-const identities = [
-  { name: "Bình phương của một tổng", formula: "(a + b)² = a² + 2ab + b²", cue: "Tổng bình phương: bình phương số đầu + hai lần tích hai số + bình phương số sau.", example: "(x + 3)² = x² + 6x + 9", trap: "Không được quên hệ số 2 ở giữa." },
-  { name: "Bình phương của một hiệu", formula: "(a − b)² = a² − 2ab + b²", cue: "Giống bình phương tổng, chỉ đổi dấu hạng tử ở giữa thành dấu trừ.", example: "(x − 4)² = x² − 8x + 16", trap: "Hạng tử cuối vẫn là b² nên luôn không âm." },
-  { name: "Hiệu hai bình phương", formula: "a² − b² = (a − b)(a + b)", cue: "Hai bình phương trừ nhau thì tách thành hiệu nhân tổng.", example: "x² − 25 = (x − 5)(x + 5)", trap: "Chỉ áp dụng trực tiếp khi giữa hai bình phương là dấu trừ." },
-  { name: "Lập phương của một tổng", formula: "(a + b)³ = a³ + 3a²b + 3ab² + b³", cue: "Hệ số 1 – 3 – 3 – 1; số mũ của a giảm dần, của b tăng dần.", example: "(x + 2)³ = x³ + 6x² + 12x + 8", trap: "Hai hạng tử giữa đều có hệ số 3." },
-  { name: "Lập phương của một hiệu", formula: "(a − b)³ = a³ − 3a²b + 3ab² − b³", cue: "Hệ số 1 – 3 – 3 – 1, dấu xen kẽ: cộng, trừ, cộng, trừ.", example: "(x − 2)³ = x³ − 6x² + 12x − 8", trap: "Hạng tử thứ ba mang dấu cộng." },
-  { name: "Tổng hai lập phương", formula: "a³ + b³ = (a + b)(a² − ab + b²)", cue: "Ngoài cùng cùng dấu với đề; trong ngoặc giữa đổi dấu.", example: "x³ + 8 = (x + 2)(x² − 2x + 4)", trap: "Trong ngoặc bậc hai là dấu trừ ở giữa." },
-  { name: "Hiệu hai lập phương", formula: "a³ − b³ = (a − b)(a² + ab + b²)", cue: "Ngoài cùng cùng dấu với đề; trong ngoặc giữa đổi dấu.", example: "x³ − 27 = (x − 3)(x² + 3x + 9)", trap: "Trong ngoặc bậc hai là dấu cộng ở giữa." },
+type Quiz = {
+  question: string;
+  hint: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+};
+
+type Identity = {
+  id: number;
+  shortName: string;
+  name: string;
+  formula: string;
+  type: "sum-sq" | "diff-sq" | "diff-two-sq" | "cubic";
+  storyTitle: string;
+  story: string;
+  exampleTitle: string;
+  steps: string[];
+  result: string;
+  memory: string;
+  mistake: string;
+  quiz: Quiz;
+};
+
+const identities: Identity[] = [
+  {
+    id: 1,
+    shortName: "(a + b)²",
+    name: "Bình phương của một tổng",
+    formula: "(a + b)² = a² + 2ab + b²",
+    type: "sum-sq",
+    storyTitle: "Mở rộng sân vườn hình vuông",
+    story: "Một sân hình vuông cạnh a được mở rộng thêm b mét ở cả chiều dài và chiều rộng. Diện tích mới gồm sân cũ a², hai dải chữ nhật ab và ô vuông nhỏ b² ở góc.",
+    exampleTitle: "Tính nhanh 103² và khai triển (x + 4)²",
+    steps: [
+      "103² = (100 + 3)²",
+      "= 100² + 2·100·3 + 3²",
+      "= 10 000 + 600 + 9 = 10 609",
+      "(x + 4)² = x² + 8x + 16",
+    ],
+    result: "10 609 và x² + 8x + 16",
+    memory: "Bình phương số thứ nhất + hai lần tích hai số + bình phương số thứ hai.",
+    mistake: "Quên hạng tử 2ab, chẳng hạn viết (x + 3)² = x² + 9.",
+    quiz: {
+      question: "Để hoàn thành hình vuông cạnh (x + 5), ngoài mảnh x² và hai mảnh 5x, cần thêm mảnh góc có diện tích bao nhiêu?",
+      hint: "Mảnh góc là hình vuông nhỏ có cạnh bằng 5.",
+      options: ["5", "10x", "25", "5x²"],
+      answer: 2,
+      explanation: "Mảnh góc có diện tích 5 × 5 = 25, chính là hạng tử b².",
+    },
+  },
+  {
+    id: 2,
+    shortName: "(a − b)²",
+    name: "Bình phương của một hiệu",
+    formula: "(a − b)² = a² − 2ab + b²",
+    type: "diff-sq",
+    storyTitle: "Cắt bớt viền tấm kính vuông",
+    story: "Khi bỏ đi hai dải hình chữ nhật rộng b trên tấm vuông cạnh a, phần góc b² bị tính trừ hai lần. Vì vậy cần cộng bù lại một lần để diện tích còn lại đúng bằng (a − b)².",
+    exampleTitle: "Tính nhanh 98² và khai triển (2x − 3)²",
+    steps: [
+      "98² = (100 − 2)²",
+      "= 100² − 2·100·2 + 2²",
+      "= 10 000 − 400 + 4 = 9 604",
+      "(2x − 3)² = 4x² − 12x + 9",
+    ],
+    result: "9 604 và 4x² − 12x + 9",
+    memory: "Giống bình phương tổng, chỉ đổi dấu ở hạng tử giữa; hạng tử cuối vẫn là +b².",
+    mistake: "Viết sai dấu cuối: (x − 2)² = x² − 4x − 4.",
+    quiz: {
+      question: "Khai triển đúng của (3x − 1)² là gì?",
+      hint: "Bình phương cả hệ số 3: (3x)² = 9x².",
+      options: ["3x² − 6x + 1", "9x² − 6x + 1", "9x² − 3x − 1", "9x² + 6x + 1"],
+      answer: 1,
+      explanation: "(3x − 1)² = (3x)² − 2·3x·1 + 1² = 9x² − 6x + 1.",
+    },
+  },
+  {
+    id: 3,
+    shortName: "a² − b²",
+    name: "Hiệu hai bình phương",
+    formula: "a² − b² = (a − b)(a + b)",
+    type: "diff-two-sq",
+    storyTitle: "Cắt góc tờ giấy rồi ghép lại",
+    story: "Từ hình vuông cạnh a, bỏ đi hình vuông cạnh b. Phần diện tích còn lại là a² − b²; khi cắt và ghép lại, phần này tạo thành hình chữ nhật có hai cạnh (a − b) và (a + b).",
+    exampleTitle: "Tính nhẩm 97 × 103 và phân tích 4x² − 25",
+    steps: [
+      "97 × 103 = (100 − 3)(100 + 3)",
+      "= 100² − 3² = 10 000 − 9 = 9 991",
+      "4x² − 25 = (2x)² − 5²",
+      "= (2x − 5)(2x + 5)",
+    ],
+    result: "9 991 và (2x − 5)(2x + 5)",
+    memory: "Hiệu hai bình phương bằng hiệu hai biểu thức nhân với tổng hai biểu thức.",
+    mistake: "Nhầm a² − b² với (a − b)². Hai biểu thức này không giống nhau.",
+    quiz: {
+      question: "Tích 48 × 52 có thể viết thành biểu thức nào?",
+      hint: "48 và 52 cùng cách số tròn chục 50 đúng 2 đơn vị.",
+      options: ["50² − 4²", "50² − 2²", "50² + 2²", "(50 − 2)²"],
+      answer: 1,
+      explanation: "48 × 52 = (50 − 2)(50 + 2) = 50² − 2² = 2 496.",
+    },
+  },
+  {
+    id: 4,
+    shortName: "(a + b)³",
+    name: "Lập phương của một tổng",
+    formula: "(a + b)³ = a³ + 3a²b + 3ab² + b³",
+    type: "cubic",
+    storyTitle: "Ghép khối lập phương cạnh (a + b)",
+    story: "Khối lập phương cạnh (a + b) có thể chia thành 8 khối nhỏ: một khối a³, ba khối dạng a²b, ba khối dạng ab² và một khối b³.",
+    exampleTitle: "Khai triển (x + 2)³",
+    steps: [
+      "Áp dụng công thức với a = x, b = 2:",
+      "(x + 2)³ = x³ + 3·x²·2 + 3·x·2² + 2³",
+      "= x³ + 6x² + 12x + 8",
+    ],
+    result: "x³ + 6x² + 12x + 8",
+    memory: "Hệ số 1 – 3 – 3 – 1; số mũ của a giảm dần, số mũ của b tăng dần.",
+    mistake: "Quên hệ số 3 ở một trong hai hạng tử giữa.",
+    quiz: {
+      question: "Trong (x + 1)³ = x³ + … + 3x + 1, hạng tử còn thiếu là gì?",
+      hint: "Hạng tử thứ hai có dạng 3a²b.",
+      options: ["x²", "3x²", "6x²", "3x"],
+      answer: 1,
+      explanation: "3·x²·1 = 3x².",
+    },
+  },
+  {
+    id: 5,
+    shortName: "(a − b)³",
+    name: "Lập phương của một hiệu",
+    formula: "(a − b)³ = a³ − 3a²b + 3ab² − b³",
+    type: "cubic",
+    storyTitle: "Thể tích phần lõi còn lại của khối gỗ",
+    story: "Công thức có cấu trúc hệ số giống lập phương của tổng. Khi thay b bằng −b, các hạng tử chứa b với số mũ lẻ mang dấu trừ.",
+    exampleTitle: "Khai triển (x − 1)³ và tính nhanh 99³",
+    steps: [
+      "(x − 1)³ = x³ − 3x² + 3x − 1",
+      "99³ = (100 − 1)³",
+      "= 1 000 000 − 30 000 + 300 − 1",
+      "= 970 299",
+    ],
+    result: "x³ − 3x² + 3x − 1 và 970 299",
+    memory: "Hệ số 1 – 3 – 3 – 1, dấu xen kẽ: cộng, trừ, cộng, trừ.",
+    mistake: "Nhầm hạng tử cuối thành +b³ thay vì −b³.",
+    quiz: {
+      question: "Dấu các hạng tử trong khai triển (a − b)³ lần lượt là gì?",
+      hint: "Hệ số có dạng 1 – 3 – 3 – 1.",
+      options: ["+, −, −, −", "+, −, +, −", "+, +, −, −", "+, −, +, +"],
+      answer: 1,
+      explanation: "(a − b)³ = +a³ − 3a²b + 3ab² − b³.",
+    },
+  },
+  {
+    id: 6,
+    shortName: "a³ + b³",
+    name: "Tổng hai lập phương",
+    formula: "a³ + b³ = (a + b)(a² − ab + b²)",
+    type: "cubic",
+    storyTitle: "Tách tổng thể tích hai khối lập phương",
+    story: "Tổng hai lập phương được phân tích thành tích của một nhị thức bậc nhất và một tam thức bậc hai. Hãy chú ý dấu ở hạng tử giữa của ngoặc thứ hai.",
+    exampleTitle: "Phân tích x³ + 8 thành nhân tử",
+    steps: [
+      "Nhận diện 8 = 2³:",
+      "x³ + 8 = x³ + 2³",
+      "= (x + 2)(x² − 2x + 4)",
+    ],
+    result: "(x + 2)(x² − 2x + 4)",
+    memory: "Ngoặc đầu mang dấu cộng; ngoặc sau có hạng tử giữa mang dấu trừ. Không có hệ số 2 trước ab.",
+    mistake: "Viết ngoặc sau thành (a² − 2ab + b²), thừa hệ số 2.",
+    quiz: {
+      question: "Phân tích x³ + 27 thành nhân tử.",
+      hint: "27 = 3³; ngoặc đầu là (x + 3).",
+      options: ["(x + 3)(x² − 6x + 9)", "(x + 3)(x² − 3x + 9)", "(x − 3)(x² + 3x + 9)", "(x + 3)(x² + 3x + 9)"],
+      answer: 1,
+      explanation: "x³ + 3³ = (x + 3)(x² − 3x + 9).",
+    },
+  },
+  {
+    id: 7,
+    shortName: "a³ − b³",
+    name: "Hiệu hai lập phương",
+    formula: "a³ − b³ = (a − b)(a² + ab + b²)",
+    type: "cubic",
+    storyTitle: "Chênh lệch thể tích hai khối lập phương",
+    story: "Hiệu hai lập phương được phân tích thành tích có nhân tử (a − b). Công thức thường hữu ích khi rút gọn và phân tích biểu thức bậc ba.",
+    exampleTitle: "Phân tích 8x³ − 1 thành nhân tử",
+    steps: [
+      "Viết lại: 8x³ − 1 = (2x)³ − 1³",
+      "Áp dụng công thức:",
+      "= (2x − 1)(4x² + 2x + 1)",
+    ],
+    result: "(2x − 1)(4x² + 2x + 1)",
+    memory: "Ngoặc đầu mang dấu trừ; ngoặc sau có các dấu cộng. Không có hệ số 2 trước ab.",
+    mistake: "Nhầm dấu ở ngoặc sau thành −ab.",
+    quiz: {
+      question: "Rút gọn (x − 2)(x² + 2x + 4) được kết quả nào?",
+      hint: "Đây là vế phải của hằng đẳng thức số 7 với a = x, b = 2.",
+      options: ["x³ − 2", "x³ − 6", "x³ − 8", "x³ + 8"],
+      answer: 2,
+      explanation: "(x − 2)(x² + 2x + 2²) = x³ − 2³ = x³ − 8.",
+    },
+  },
 ];
 
-const questions = [
-  { q: "Khai triển (x + 5)² được kết quả nào?", choices: ["x² + 25", "x² + 10x + 25", "x² + 5x + 25", "x² − 10x + 25"], answer: 1, explain: "Dùng (a+b)² = a² + 2ab + b². Với a=x, b=5 ta có x² + 10x + 25." },
-  { q: "Biểu thức x² − 49 phân tích thành nhân tử là…", choices: ["(x − 7)²", "(x + 7)²", "(x − 7)(x + 7)", "x(x − 49)"], answer: 2, explain: "49 = 7², nên x² − 7² = (x−7)(x+7)." },
-  { q: "(a − b)² có hạng tử ở giữa là…", choices: ["+2ab", "−2ab", "−ab", "+ab"], answer: 1, explain: "Bình phương hiệu có hạng tử giữa là −2ab; hạng tử cuối vẫn là +b²." },
-  { q: "Phân tích x³ + 8 thành nhân tử.", choices: ["(x+2)(x²+2x+4)", "(x−2)(x²−2x+4)", "(x+2)(x²−2x+4)", "(x−2)(x²+2x+4)"], answer: 2, explain: "x³+2³ = (x+2)(x²−2x+4): ngoài cùng cùng dấu, trong ngoặc giữa đổi dấu." },
-  { q: "Khai triển (m − 2)³ có hạng tử thứ ba là…", choices: ["−12m", "+12m", "−6m", "+6m"], answer: 1, explain: "Theo công thức a³−3a²b+3ab²−b³, hạng tử thứ ba là +3·m·2² = +12m." },
-  { q: "Công thức nào đúng?", choices: ["a³−b³=(a−b)(a²−ab+b²)", "a³+b³=(a−b)(a²+ab+b²)", "a³−b³=(a−b)(a²+ab+b²)", "a³+b³=(a+b)(a²+ab+b²)"], answer: 2, explain: "Hiệu hai lập phương: (a−b)(a²+ab+b²)." },
-];
-
-function AreaModel({ a, b }: { a: number; b: number }) {
-  const scale = 22;
-  const x0 = 26;
-  const y0 = 26;
-  const aw = a * scale;
-  const bw = b * scale;
+function AreaDiagram({ a, b, type }: { a: number; b: number; type: Identity["type"] }) {
+  const unit = 25;
+  const x = 40;
+  const y = 38;
+  const aw = a * unit;
+  const bw = b * unit;
   const total = aw + bw;
+  if (type === "sum-sq") {
+    return (
+      <svg viewBox="0 0 390 340" role="img" aria-label="Hình vuông cạnh a cộng b được chia thành bốn phần diện tích" className="w-full">
+        <rect x={x} y={y} width={aw} height={aw} fill="#bfdbfe" stroke="white" strokeWidth="2" />
+        <rect x={x + aw} y={y} width={bw} height={aw} fill="#99f6e4" stroke="white" strokeWidth="2" />
+        <rect x={x} y={y + aw} width={aw} height={bw} fill="#99f6e4" stroke="white" strokeWidth="2" />
+        <rect x={x + aw} y={y + aw} width={bw} height={bw} fill="#fcd34d" stroke="white" strokeWidth="2" />
+        <rect x={x} y={y} width={total} height={total} fill="none" stroke="#334155" strokeWidth="2" rx="3" />
+        <g fill="#0f172a" fontSize="13" fontWeight="700" textAnchor="middle">
+          <text x={x + aw / 2} y={y + aw / 2}>a²</text>
+          <text x={x + aw + bw / 2} y={y + aw / 2}>ab</text>
+          <text x={x + aw / 2} y={y + aw + bw / 2}>ab</text>
+          <text x={x + aw + bw / 2} y={y + aw + bw / 2}>b²</text>
+          <text x={x + total / 2} y={y - 13}>Cạnh = a + b = {a + b}</text>
+          <text x={x + aw / 2} y={y + total + 22}>a = {a}</text>
+          <text x={x + aw + bw / 2} y={y + total + 22}>b = {b}</text>
+        </g>
+      </svg>
+    );
+  }
+  if (type === "diff-sq") {
+    const side = a * unit;
+    const cut = b * unit;
+    const remain = side - cut;
+    return (
+      <svg viewBox="0 0 390 340" role="img" aria-label="Minh họa bình phương của một hiệu với hai dải bị trừ và góc được cộng bù" className="w-full">
+        <rect x={x} y={y} width={side} height={side} fill="#bfdbfe" stroke="#334155" strokeWidth="2" />
+        <rect x={x + remain} y={y} width={cut} height={side} fill="#fda4af" opacity=".8" />
+        <rect x={x} y={y + remain} width={side} height={cut} fill="#fda4af" opacity=".8" />
+        <rect x={x + remain} y={y + remain} width={cut} height={cut} fill="#fbbf24" stroke="#b45309" strokeWidth="1.5" />
+        <rect x={x} y={y} width={remain} height={remain} fill="#6ee7b7" stroke="white" strokeWidth="2" />
+        <g fill="#0f172a" fontSize="12" fontWeight="700" textAnchor="middle">
+          <text x={x + remain / 2} y={y + remain / 2}> (a − b)² </text>
+          <text x={x + remain + cut / 2} y={y + side / 2}>−ab</text>
+          <text x={x + side / 2} y={y + remain + cut / 2}>−ab</text>
+          <text x={x + remain + cut / 2} y={y + remain + cut / 2}>+b²</text>
+          <text x={x + side / 2} y={y - 13}>a = {a}</text>
+        </g>
+      </svg>
+    );
+  }
+  if (type === "diff-two-sq") {
+    const side = a * unit;
+    const cut = b * unit;
+    const remain = side - cut;
+    return (
+      <svg viewBox="0 0 390 340" role="img" aria-label="Hình vuông lớn trừ đi hình vuông nhỏ để tạo hiệu hai bình phương" className="w-full">
+        <rect x={x} y={y} width={side} height={side} fill="#93c5fd" stroke="#334155" strokeWidth="2" />
+        <rect x={x + side - cut} y={y + side - cut} width={cut} height={cut} fill="white" stroke="#e11d48" strokeDasharray="5 4" strokeWidth="2" />
+        <g fill="#0f172a" fontSize="13" fontWeight="700" textAnchor="middle">
+          <text x={x + side / 2} y={y + side / 2}>a²</text>
+          <text x={x + side - cut / 2} y={y + side - cut / 2}>b²</text>
+          <text x={x + side / 2} y={y - 13}>a = {a}</text>
+          <text x={x + side - cut / 2} y={y + side + 20}>b = {b}</text>
+        </g>
+        <text x={x + side / 2} y={y + side + 48} fill="#0f172a" fontSize="12" fontWeight="700" textAnchor="middle">Phần còn lại = a² − b²</text>
+      </svg>
+    );
+  }
+  const lhs = type === "cubic" ? (a + b) ** 3 : 0;
   return (
-    <svg viewBox="0 0 440 310" role="img" aria-label="Mô hình diện tích hình vuông cạnh a cộng b được chia thành bốn phần" className="w-full">
-      <rect x={x0} y={y0} width={total} height={total} rx="3" fill="#e0f2fe" stroke="#0f172a" strokeWidth="2"/>
-      <rect x={x0} y={y0} width={aw} height={aw} fill="#60a5fa" stroke="#fff" strokeWidth="2"/>
-      <rect x={x0 + aw} y={y0} width={bw} height={aw} fill="#fbbf24" stroke="#fff" strokeWidth="2"/>
-      <rect x={x0} y={y0 + aw} width={aw} height={bw} fill="#f59e0b" stroke="#fff" strokeWidth="2"/>
-      <rect x={x0 + aw} y={y0 + aw} width={bw} height={bw} fill="#34d399" stroke="#fff" strokeWidth="2"/>
-      <g fontSize="13" fontWeight="700" textAnchor="middle" fill="#0f172a">
-        <text x={x0 + aw / 2} y={y0 + aw / 2 + 4}>a²</text>
-        <text x={x0 + aw + bw / 2} y={y0 + aw / 2 + 4}>ab</text>
-        <text x={x0 + aw / 2} y={y0 + aw + bw / 2 + 4}>ab</text>
-        <text x={x0 + aw + bw / 2} y={y0 + aw + bw / 2 + 4}>b²</text>
-      </g>
-      <g fontSize="12" fontWeight="700" fill="currentColor">
-        <text x={x0 + aw / 2} y={y0 + total + 22} textAnchor="middle">a = {a}</text>
-        <text x={x0 + aw + bw / 2} y={y0 + total + 22} textAnchor="middle">b = {b}</text>
-        <text x={x0 - 9} y={y0 + aw / 2} textAnchor="end">a</text>
-        <text x={x0 - 9} y={y0 + aw + bw / 2} textAnchor="end">b</text>
-        <text x={x0 + total / 2} y={y0 - 9} textAnchor="middle">Cạnh = a + b = {a + b}</text>
-      </g>
-      <path d={`M ${x0} ${y0 + total + 7} v 5 h ${total} v -5`} fill="none" stroke="currentColor" opacity=".5"/>
-    </svg>
+    <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl bg-slate-50 p-5 text-center">
+      <div className="grid grid-cols-2 gap-3">
+        {["a³", "3a²b", "3ab²", "b³"].map((label, i) => (
+          <div key={label} className={"flex h-20 w-24 items-center justify-center rounded-xl text-lg font-black " + (i === 3 ? "bg-amber-200 text-amber-950" : i === 0 ? "bg-blue-200 text-blue-950" : "bg-teal-100 text-teal-950")}>{label}</div>
+        ))}
+      </div>
+      <p className="mt-4 text-sm text-slate-600">Các nhóm hạng tử tạo nên khai triển lập phương.</p>
+      <p className="mt-2 text-xs text-slate-500">Với a = {a}, b = {b}, (a + b)³ = {lhs.toLocaleString("vi-VN")}</p>
+    </div>
+  );
+}
+
+function FormulaHeader({ title, eyebrow, description }: { title: string; eyebrow: string; description: string }) {
+  return (
+    <div>
+      <p className="text-xs font-bold uppercase tracking-[.18em] text-teal-700">{eyebrow}</p>
+      <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{title}</h2>
+      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{description}</p>
+    </div>
   );
 }
 
 export default function HangDangThucLearning() {
+  const [activeId, setActiveId] = useState(1);
+  const [tab, setTab] = useState<"visual" | "deep" | "practice">("visual");
   const [a, setA] = useState(4);
   const [b, setB] = useState(2);
-  const [active, setActive] = useState(0);
-  const [mode, setMode] = useState<"learn" | "practice" | "remember">("learn");
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [flash, setFlash] = useState(0);
-  const score = useMemo(() => questions.reduce((n, q, i) => n + (answers[i] === q.answer ? 1 : 0), 0), [answers]);
-  const selected = identities[active];
+  const [answer, setAnswer] = useState<number | null>(null);
+  const [showHint, setShowHint] = useState(false);
+  const current = identities[activeId - 1];
+  const safeB = Math.min(b, Math.max(1, a - 1));
+  const left = a + safeB;
+  const right = a - safeB;
+  const numericCheck = useMemo(() => {
+    switch (activeId) {
+      case 1: return { lhs: left ** 2, rhs: a ** 2 + 2 * a * safeB + safeB ** 2 };
+      case 2: return { lhs: right ** 2, rhs: a ** 2 - 2 * a * safeB + safeB ** 2 };
+      case 3: return { lhs: a ** 2 - safeB ** 2, rhs: (a - safeB) * (a + safeB) };
+      case 4: return { lhs: left ** 3, rhs: a ** 3 + 3 * a ** 2 * safeB + 3 * a * safeB ** 2 + safeB ** 3 };
+      case 5: return { lhs: right ** 3, rhs: a ** 3 - 3 * a ** 2 * safeB + 3 * a * safeB ** 2 - safeB ** 3 };
+      case 6: return { lhs: a ** 3 + safeB ** 3, rhs: (a + safeB) * (a ** 2 - a * safeB + safeB ** 2) };
+      default: return { lhs: a ** 3 - safeB ** 3, rhs: (a - safeB) * (a ** 2 + a * safeB + safeB ** 2) };
+    }
+  }, [activeId, a, safeB, left, right]);
+  const handleIdentity = (id: number) => {
+    setActiveId(id);
+    setAnswer(null);
+    setShowHint(false);
+  };
 
   return (
-    <main className="min-h-screen bg-[#f5f7fb] text-slate-900">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
+    <main className="min-h-screen bg-[#f7f8fa] text-slate-900">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3 text-sm">
-            <Link href="/" className="font-bold text-indigo-700 hover:text-indigo-900">dangminhnhat.io.vn</Link>
+            <Link href="/" className="font-extrabold tracking-tight text-slate-950">DMN<span className="text-teal-600">.</span></Link>
             <span className="text-slate-300">/</span>
-            <span className="font-medium text-slate-600">Học hằng đẳng thức</span>
+            <span className="font-medium text-slate-500">Toán học tương tác</span>
           </div>
-          <Link href="/" className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100">← Trang chủ</Link>
+          <Link href="/" className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100">← Trang chủ</Link>
         </div>
       </header>
 
-      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-slate-900 text-white">
-        <div className="pointer-events-none absolute -right-20 -top-32 h-96 w-96 rounded-full bg-violet-500/20 blur-3xl"/>
-        <div className="relative mx-auto grid max-w-7xl gap-8 px-5 py-12 md:grid-cols-[1.15fr_.85fr] md:items-center md:py-16">
-          <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-indigo-100">✦ PHÒNG HỌC TOÁN TƯƠNG TÁC · ĐẠI SỐ</div>
-            <h1 className="max-w-2xl text-4xl font-black tracking-tight sm:text-5xl">Hằng đẳng thức<br/><span className="text-cyan-300">không còn khó nhớ</span></h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-indigo-100">Khám phá công thức bằng hình ảnh, tự tay thay đổi mô hình, luyện tập có lời giải và ghi nhớ bằng những mẹo ngắn gọn.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <button onClick={() => {setMode("learn"); document.getElementById("lesson")?.scrollIntoView({behavior:"smooth"});}} className="rounded-xl bg-cyan-300 px-5 py-3 text-sm font-bold text-indigo-950 shadow-lg shadow-cyan-950/20 transition hover:-translate-y-0.5 hover:bg-cyan-200">Bắt đầu khám phá →</button>
-              <button onClick={() => {setMode("practice"); document.getElementById("lesson")?.scrollIntoView({behavior:"smooth"});}} className="rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15">Thử sức ngay</button>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-5 text-xs text-indigo-200"><span>✓ 7 công thức trọng tâm</span><span>✓ Mô hình trực quan</span><span>✓ Bài tập có giải thích</span></div>
+      <section className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+            <span className="rounded-full bg-teal-50 px-3 py-1.5 text-teal-800">ĐẠI SỐ</span>
+            <span>·</span><span>7 HẰNG ĐẲNG THỨC ĐÁNG NHỚ</span>
           </div>
-          <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-2xl backdrop-blur-sm">
-            <div className="mb-3 flex items-center justify-between text-xs text-indigo-100"><span>KHÁM PHÁ CÔNG THỨC</span><span className="rounded-full bg-emerald-300/15 px-2 py-1 text-emerald-200">Mô hình mẫu</span></div>
-            <div className="rounded-2xl bg-white p-3 text-slate-900">
-              <AreaModel a={4} b={2}/>
-              <div className="text-center text-lg font-black text-indigo-800">(a + b)² = a² + 2ab + b²</div>
-              <p className="mt-1 text-center text-xs text-slate-500">Một hình vuông lớn được ghép từ 4 mảnh diện tích.</p>
+          <div className="mt-5 grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+            <div>
+              <h1 className="max-w-3xl text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">Hiểu bản chất. Nhìn ra quy luật. <span className="text-teal-700">Vận dụng linh hoạt.</span></h1>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">Khám phá 7 hằng đẳng thức qua mô hình trực quan, ví dụ thực tế, phương pháp tư duy nhanh và bài tập kiểm chứng.</p>
             </div>
+            <div className="flex gap-2 text-xs text-slate-500">
+              <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"><strong className="block text-lg text-slate-900">07</strong>Công thức</span>
+              <span className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2"><strong className="block text-lg text-slate-900">03</strong>Chặng học</span>
+            </div>
+          </div>
+          <div className="mt-7 inline-flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-100 p-1">
+            {([
+              ["visual", "01 · Trực quan & thực tế"],
+              ["deep", "02 · Hiểu sâu & ví dụ"],
+              ["practice", "03 · Bài tập tương tác"],
+            ] as const).map(([id, label]) => (
+              <button key={id} onClick={() => setTab(id)} className={"rounded-lg px-3 py-2 text-xs font-bold transition sm:px-4 " + (tab === id ? "bg-white text-slate-950 shadow-sm" : "text-slate-500 hover:text-slate-900")}>{label}</button>
+            ))}
           </div>
         </div>
       </section>
 
-      <nav className="sticky top-14 z-10 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3">
-          {([{id:"learn",label:"Khám phá"}, {id:"practice",label:"Luyện tập"}, {id:"remember",label:"Mẹo ghi nhớ"}] as const).map(item => (
-            <button key={item.id} onClick={() => {setMode(item.id); document.getElementById("lesson")?.scrollIntoView({behavior:"smooth"});}} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold transition ${mode===item.id ? "bg-indigo-700 text-white shadow" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{item.label}</button>
+      <section className="mx-auto max-w-7xl px-4 py-7 sm:px-6">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-7">
+          {identities.map((item) => (
+            <button key={item.id} onClick={() => handleIdentity(item.id)} className={"rounded-xl border p-3 text-left transition " + (activeId === item.id ? "border-slate-900 bg-slate-900 text-white shadow-md" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400 hover:shadow-sm")}>
+              <span className={"block text-[10px] font-bold uppercase tracking-wider " + (activeId === item.id ? "text-teal-300" : "text-slate-400")}>Số {item.id}</span>
+              <span className="mt-1 block text-sm font-extrabold">{item.shortName}</span>
+              <span className={"mt-1 block text-[11px] leading-4 " + (activeId === item.id ? "text-slate-300" : "text-slate-500")}>{item.name}</span>
+            </button>
           ))}
         </div>
-      </nav>
 
-      <section id="lesson" className="mx-auto max-w-7xl scroll-mt-32 px-4 py-10 sm:px-6">
-        {mode === "learn" && <div className="space-y-8">
-          <div><p className="text-xs font-bold uppercase tracking-[.18em] text-indigo-600">Bước 1 · Hiểu trước khi học thuộc</p><h2 className="mt-2 text-3xl font-black tracking-tight">Khám phá 7 hằng đẳng thức</h2><p className="mt-2 max-w-2xl text-slate-600">Chọn một công thức để xem cách đọc, ví dụ và lỗi thường gặp. Bắt đầu với mô hình diện tích của bình phương một tổng.</p></div>
-          <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
-            <aside className="space-y-2">
-              {identities.map((item,i)=><button key={item.name} onClick={()=>setActive(i)} className={`w-full rounded-xl border p-3 text-left transition ${active===i?"border-indigo-500 bg-indigo-50 shadow-sm":"border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50"}`}><span className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Công thức {i+1}</span><span className="mt-1 block text-sm font-bold text-slate-800">{item.name}</span><span className="mt-1 block text-sm font-semibold text-indigo-700">{item.formula}</span></button>)}
-            </aside>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-              <div className="flex flex-wrap items-start justify-between gap-3"><div><span className="text-xs font-bold uppercase tracking-widest text-indigo-600">Công thức số {active+1}</span><h3 className="mt-1 text-2xl font-black">{selected.name}</h3></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">Cần nắm vững</span></div>
-              <div className="my-5 rounded-2xl bg-indigo-50 px-4 py-6 text-center"><div className="text-2xl font-black tracking-wide text-indigo-900 sm:text-3xl">{selected.formula}</div></div>
-              <div className="grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-slate-50 p-4"><div className="text-xs font-bold uppercase text-slate-500">Cách hiểu</div><p className="mt-2 text-sm leading-6 text-slate-700">{selected.cue}</p></div><div className="rounded-xl bg-amber-50 p-4"><div className="text-xs font-bold uppercase text-amber-700">Ví dụ nhanh</div><p className="mt-2 text-lg font-black text-slate-800">{selected.example}</p></div></div>
-              <div className="mt-3 rounded-xl border border-rose-100 bg-rose-50 p-4"><span className="text-xs font-bold uppercase text-rose-700">⚠ Dễ nhầm</span><p className="mt-1 text-sm text-rose-900">{selected.trap}</p></div>
-              {active === 0 ? <div className="mt-6 border-t border-slate-100 pt-5"><h4 className="font-bold">Thử thay đổi kích thước mô hình</h4><p className="mt-1 text-sm text-slate-500">Kéo thanh a và b để thấy tổng diện tích thay đổi. Các mảnh ghép luôn cộng lại thành hình vuông lớn.</p><div className="mt-4 grid gap-5 md:grid-cols-[1fr_1.2fr] md:items-center"><div className="space-y-4"><label className="block text-sm font-semibold">Giá trị a: {a}<input aria-label="Giá trị a" type="range" min="1" max="8" value={a} onChange={e=>setA(Number(e.target.value))} className="mt-2 w-full accent-indigo-600"/></label><label className="block text-sm font-semibold">Giá trị b: {b}<input aria-label="Giá trị b" type="range" min="1" max="8" value={b} onChange={e=>setB(Number(e.target.value))} className="mt-2 w-full accent-amber-500"/></label><div className="rounded-xl bg-slate-900 p-4 text-white"><p className="text-xs text-slate-300">Tổng diện tích</p><p className="mt-1 text-2xl font-black">{(a+b)**2} = {a*a} + {2*a*b} + {b*b}</p><p className="mt-1 text-xs text-slate-300">a² + 2ab + b²</p></div></div><div className="rounded-xl bg-slate-50 p-2"><AreaModel a={a} b={b}/></div></div></div> : <div className="mt-6 rounded-xl border border-indigo-100 bg-indigo-50 p-4"><p className="text-sm font-bold text-indigo-900">Gợi ý học:</p><p className="mt-1 text-sm leading-6 text-indigo-900">Hãy đọc công thức thành tiếng, chỉ ra từng hạng tử và tự thay một ví dụ khác. Sau đó chuyển sang phần luyện tập để kiểm tra khả năng vận dụng.</p></div>}
+        <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[.16em] text-teal-700">HẰNG ĐẲNG THỨC SỐ {current.id}</p>
+              <h2 className="mt-1 text-xl font-black text-slate-950 sm:text-2xl">{current.name}</h2>
             </div>
+            <button onClick={() => setTab(tab === "visual" ? "deep" : tab === "deep" ? "practice" : "visual")} className="rounded-lg bg-teal-700 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-teal-800">
+              {tab === "visual" ? "Xem ví dụ & mẹo nhớ →" : tab === "deep" ? "Làm bài tập ngay →" : "Quay lại mô hình"}
+            </button>
           </div>
-        </div>}
+          <div className="mt-5 rounded-xl border border-teal-100 bg-teal-50 px-4 py-5 text-center">
+            <p className="text-xs font-bold uppercase tracking-widest text-teal-700">Công thức trọng tâm</p>
+            <p className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{current.formula}</p>
+          </div>
 
-        {mode === "practice" && <div className="space-y-6">
-          <div><p className="text-xs font-bold uppercase tracking-[.18em] text-indigo-600">Bước 2 · Kiểm tra mức độ hiểu</p><h2 className="mt-2 text-3xl font-black">Thử thách 6 câu hỏi</h2><p className="mt-2 text-slate-600">Chọn đáp án cho từng câu, sau đó bấm chấm điểm để xem kết quả và lời giải.</p></div>
-          {questions.map((q,i)=><div key={q.q} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="flex items-center justify-between gap-3"><span className="text-xs font-bold uppercase tracking-wide text-indigo-600">Câu {i+1} / 6</span>{submitted && <span className={`text-xs font-bold ${answers[i]===q.answer?"text-emerald-700":"text-rose-700"}`}>{answers[i]===q.answer?"Chính xác":"Chưa đúng"}</span>}</div><h3 className="mt-2 text-lg font-bold">{q.q}</h3><div className="mt-4 grid gap-2 sm:grid-cols-2">{q.choices.map((choice,j)=><button key={choice} disabled={submitted} onClick={()=>setAnswers(old=>({...old,[i]:j}))} className={`rounded-xl border p-3 text-left text-sm font-medium transition ${submitted&&j===q.answer?"border-emerald-400 bg-emerald-50 text-emerald-900":answers[i]===j?"border-indigo-500 bg-indigo-50 text-indigo-900":"border-slate-200 hover:border-indigo-300 hover:bg-slate-50"}`}>{String.fromCharCode(65+j)}. {choice}</button>)}</div>{submitted&&<p className="mt-3 rounded-lg bg-slate-50 p-3 text-sm leading-6 text-slate-700"><strong>Giải thích:</strong> {q.explain}</p>}</div>)}
-          <div className="flex flex-wrap items-center gap-3"><button onClick={()=>setSubmitted(true)} disabled={Object.keys(answers).length!==questions.length||submitted} className="rounded-xl bg-indigo-700 px-5 py-3 text-sm font-bold text-white hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-40">Chấm điểm</button><button onClick={()=>{setAnswers({});setSubmitted(false);}} className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50">Làm lại</button>{submitted&&<span className="font-bold text-indigo-800">Kết quả: {score}/6 câu đúng</span>}</div>
-        </div>}
+          {tab === "visual" && (
+            <div className="mt-7 grid gap-6 lg:grid-cols-[1.15fr_.85fr]">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div><h3 className="text-lg font-extrabold">Mô hình trực quan tương tác</h3><p className="mt-1 text-sm text-slate-500">Thay đổi a, b để kiểm chứng sự thay đổi của biểu thức.</p></div>
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">Mô hình số học</span>
+                </div>
+                <div className="mt-4 grid gap-4 sm:grid-cols-[.8fr_1.2fr] sm:items-center">
+                  <div className="space-y-5 rounded-xl bg-slate-50 p-4">
+                    <label className="block text-sm font-semibold">Giá trị a <span className="float-right rounded-md bg-white px-2 py-0.5 font-mono text-teal-800">{a}</span>
+                      <input type="range" min="2" max="7" value={a} onChange={(e) => { setA(Number(e.target.value)); if (Number(e.target.value) <= safeB) setB(Math.max(1, Number(e.target.value) - 1)); }} className="mt-3 w-full accent-teal-700" />
+                    </label>
+                    <label className="block text-sm font-semibold">Giá trị b <span className="float-right rounded-md bg-white px-2 py-0.5 font-mono text-amber-800">{safeB}</span>
+                      <input type="range" min="1" max={Math.max(1, Math.min(5, a - 1))} value={safeB} onChange={(e) => setB(Number(e.target.value))} className="mt-3 w-full accent-amber-500" />
+                    </label>
+                    <div className="rounded-xl bg-slate-900 p-4 text-white">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kiểm chứng hai vế</p>
+                      <div className="mt-2 flex items-center justify-between text-sm"><span>Vế trái</span><strong className="font-mono">{numericCheck.lhs.toLocaleString("vi-VN")}</strong></div>
+                      <div className="mt-1 flex items-center justify-between text-sm"><span>Vế phải</span><strong className="font-mono">{numericCheck.rhs.toLocaleString("vi-VN")}</strong></div>
+                      <div className="mt-3 border-t border-white/15 pt-3 text-xs font-bold text-emerald-300">✓ Hai vế bằng nhau</div>
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-slate-100 bg-[#fbfcfd] p-2">
+                    <AreaDiagram a={a} b={safeB} type={current.type} />
+                  </div>
+                </div>
+                <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">{current.type === "cubic" ? "Với nhóm lập phương, mô hình số học giúp kiểm tra hai vế tại các giá trị a, b đang chọn." : "Quan sát các phần diện tích và đối chiếu từng phần với các hạng tử trong công thức."}</p>
+              </div>
+              <aside className="space-y-4">
+                <div className="rounded-xl border border-slate-200 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Ứng dụng thực tế</p>
+                  <h3 className="mt-2 text-base font-extrabold">{current.storyTitle}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-600">{current.story}</p>
+                </div>
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-800">Mẹo ghi nhớ cốt lõi</p>
+                  <p className="mt-2 text-sm leading-6 text-amber-950">{current.memory}</p>
+                </div>
+              </aside>
+            </div>
+          )}
 
-        {mode === "remember" && <div className="space-y-7">
-          <div><p className="text-xs font-bold uppercase tracking-[.18em] text-indigo-600">Bước 3 · Ghi nhớ lâu hơn</p><h2 className="mt-2 text-3xl font-black">Mẹo nhớ công thức</h2><p className="mt-2 text-slate-600">Đừng học từng chữ rời rạc. Hãy nhớ quy luật dấu, hệ số và cấu trúc của từng nhóm.</p></div>
-          <div className="grid gap-4 md:grid-cols-2">{[{t:"Bình phương tổng / hiệu",d:"Đầu bình – giữa gấp đôi – cuối bình. Chỉ dấu ở giữa thay đổi theo tổng hay hiệu.",f:"a² ± 2ab + b²"},{t:"Hiệu hai bình phương",d:"Thấy hai bình phương có dấu trừ: tách thành hai ngoặc, một hiệu và một tổng.",f:"(a − b)(a + b)"},{t:"Lập phương",d:"Nhớ dãy hệ số 1 – 3 – 3 – 1. Số mũ của a đi xuống, số mũ của b đi lên.",f:"a³ ± 3a²b + 3ab² ± b³"},{t:"Tổng / hiệu hai lập phương",d:"Ngoặc đầu giữ dấu; ngoặc sau đổi dấu ở hạng tử giữa. Nhớ câu: cùng ngoài, khác trong.",f:"(a ± b)(a² ∓ ab + b²)"}].map((x,i)=><div key={x.t} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><span className="text-xs font-bold uppercase text-indigo-600">Mẹo {i+1}</span><h3 className="mt-2 text-lg font-black">{x.t}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{x.d}</p><div className="mt-4 rounded-xl bg-indigo-50 p-3 text-center font-black text-indigo-900">{x.f}</div></div>)}</div>
-          <div className="rounded-2xl bg-slate-900 p-6 text-white"><div className="text-xs font-bold uppercase tracking-widest text-cyan-300">Thẻ ghi nhớ nhanh</div><p className="mt-2 text-sm text-slate-300">Tự đọc công thức trước khi lật thẻ để kiểm tra trí nhớ.</p><div className="mt-4 rounded-xl bg-white p-6 text-center text-slate-900"><div className="text-xs font-bold uppercase text-slate-400">Thẻ {flash+1} / 7</div><div className="my-5 text-2xl font-black">{identities[flash].formula}</div><p className="text-sm text-slate-600">{identities[flash].cue}</p><div className="mt-5 flex justify-center gap-2"><button onClick={()=>setFlash((flash+6)%7)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold">← Trước</button><button onClick={()=>setFlash((flash+1)%7)} className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white">Thẻ tiếp →</button></div></div></div>
-        </div>}
+          {tab === "deep" && (
+            <div className="mt-7 grid gap-5 lg:grid-cols-[1.1fr_.9fr]">
+              <div className="rounded-xl border border-slate-200 p-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-teal-700">Ví dụ cụ thể · Tư duy nhanh</p>
+                <h3 className="mt-2 text-lg font-extrabold">{current.exampleTitle}</h3>
+                <ol className="mt-5 space-y-3">
+                  {current.steps.map((step, index) => <li key={step} className="flex gap-3 text-sm leading-6 text-slate-700"><span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-50 text-xs font-black text-teal-800">{index + 1}</span><span>{step}</span></li>)}
+                </ol>
+                <div className="mt-5 rounded-xl bg-slate-900 p-4 text-white"><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Kết quả</p><p className="mt-2 text-lg font-extrabold">{current.result}</p></div>
+              </div>
+              <div className="space-y-4">
+                <div className="rounded-xl border border-teal-100 bg-teal-50 p-5"><p className="text-xs font-bold uppercase tracking-wider text-teal-800">Quy luật nhận diện nhanh</p><p className="mt-2 text-sm leading-6 text-teal-950">{current.memory}</p></div>
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-5"><p className="text-xs font-bold uppercase tracking-wider text-rose-800">Lỗi sai thường gặp</p><p className="mt-2 text-sm leading-6 text-rose-950">{current.mistake}</p></div>
+                <div className="rounded-xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-slate-400">Gợi ý tự học</p><p className="mt-2 text-sm leading-6 text-slate-600">Thử thay a, b bằng các số khác nhau, đọc thành tiếng từng hạng tử rồi tự giải thích vì sao dấu và hệ số xuất hiện như vậy.</p></div>
+              </div>
+            </div>
+          )}
+
+          {tab === "practice" && (
+            <div className="mx-auto mt-7 max-w-3xl">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div><p className="text-xs font-bold uppercase tracking-wider text-teal-700">Câu hỏi kiểm chứng</p><h3 className="mt-1 text-lg font-extrabold">Hằng đẳng thức số {current.id}</h3></div>
+                <button onClick={() => setShowHint(!showHint)} className="text-xs font-bold text-slate-500 underline decoration-slate-300 underline-offset-4 hover:text-teal-800">{showHint ? "Ẩn gợi ý" : "Xem gợi ý"}</button>
+              </div>
+              <p className="mt-5 text-base font-semibold leading-7 text-slate-900">{current.quiz.question}</p>
+              {showHint && <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950"><strong>Gợi ý:</strong> {current.quiz.hint}</div>}
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {current.quiz.options.map((option, index) => {
+                  const picked = answer === index;
+                  const correct = index === current.quiz.answer;
+                  const style = answer === null ? "border-slate-200 bg-white text-slate-800 hover:border-teal-400" : correct ? "border-emerald-400 bg-emerald-50 text-emerald-950" : picked ? "border-rose-400 bg-rose-50 text-rose-950" : "border-slate-200 bg-white text-slate-400";
+                  return <button key={option} onClick={() => setAnswer(index)} className={"flex items-center justify-between rounded-xl border p-4 text-left text-sm font-semibold transition " + style}><span>{String.fromCharCode(65 + index)}. {option}</span>{answer !== null && correct && <span className="text-emerald-700">✓</span>}{answer !== null && picked && !correct && <span className="text-rose-700">×</span>}</button>;
+                })}
+              </div>
+              {answer !== null && <div className={"mt-4 rounded-xl border p-4 " + (answer === current.quiz.answer ? "border-emerald-200 bg-emerald-50" : "border-rose-200 bg-rose-50")}>
+                <p className={"font-extrabold " + (answer === current.quiz.answer ? "text-emerald-900" : "text-rose-900")}>{answer === current.quiz.answer ? "Chính xác! Bạn đã nắm được quy luật." : "Chưa chính xác. Hãy thử đọc lại công thức."}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-700"><strong>Giải thích:</strong> {current.quiz.explanation}</p>
+                <button onClick={() => setAnswer(null)} className="mt-3 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100">Làm lại câu này</button>
+              </div>}
+            </div>
+          )}
+        </div>
       </section>
 
-      <footer className="border-t border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500"><span>Phòng học Toán tương tác · Học hiểu bản chất, nhớ công thức, vận dụng linh hoạt.</span><Link href="/" className="font-bold text-indigo-700 hover:underline">Quay về trang chủ ↑</Link></div></footer>
+      <footer className="mt-8 border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:px-6">
+          <span>Learning lab · Học hiểu bản chất, ghi nhớ quy luật, vận dụng linh hoạt.</span>
+          <Link href="/" className="font-bold text-teal-800 hover:underline">Quay về trang chủ ↑</Link>
+        </div>
+      </footer>
     </main>
   );
 }
