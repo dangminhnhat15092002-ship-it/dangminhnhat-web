@@ -7,7 +7,6 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 type Point = { id: string; name: string; x: number; y: number; z: number; color: string };
 type Edge = { id: string; a: string; b: string; color: string; dashed: boolean; width: number };
 type Face = { id: string; points: [string, string, string]; color: string; opacity: number };
-type GeoObject = { id: string; type: "point" | "edge" | "face"; name: string };
 type Model = { name: string; points: Point[]; edges: Edge[]; faces: Face[] };
 type Tool = "select" | "point" | "segment" | "plane" | "presets" | "equation";
 const palette = ["#38bdf8", "#f59e0b", "#34d399", "#f472b6", "#a78bfa", "#fb7185"];
@@ -75,6 +74,7 @@ export default function GeometryStudio() {
   useEffect(()=>{
     const host=mountRef.current; if(!host)return;
     const scene=new THREE.Scene(); scene.background=new THREE.Color("#0b1220"); sceneRef.current=scene;
+    const sceneObjects=objectsRef.current;
     const camera=new THREE.PerspectiveCamera(42,host.clientWidth/Math.max(host.clientHeight,1),.1,1000);
     camera.position.set(9,7,10); cameraRef.current=camera;
     const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"default"});
@@ -109,7 +109,7 @@ export default function GeometryStudio() {
     const resize=()=>{const w=host.clientWidth,h=Math.max(host.clientHeight,1);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
     const observer=new ResizeObserver(resize); observer.observe(host);
     let raf=0; const animate=()=>{raf=requestAnimationFrame(animate);orbit.update();renderer.render(scene,camera);}; animate();
-    return ()=>{cancelAnimationFrame(raf);observer.disconnect();renderer.domElement.removeEventListener("click",onClick);renderer.domElement.removeEventListener("contextmenu",onContext);orbit.dispose();renderer.dispose();objectsRef.current.forEach(o=>{const m=o as THREE.Mesh; m.geometry?.dispose(); const mat=m.material; if(Array.isArray(mat))mat.forEach(x=>x.dispose()); else mat?.dispose();});objectsRef.current.clear();if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement);sceneRef.current=null;};
+    return ()=>{cancelAnimationFrame(raf);observer.disconnect();renderer.domElement.removeEventListener("click",onClick);renderer.domElement.removeEventListener("contextmenu",onContext);orbit.dispose();renderer.dispose();sceneObjects.forEach(o=>{const m=o as THREE.Mesh; m.geometry?.dispose(); const mat=m.material; if(Array.isArray(mat))mat.forEach(x=>x.dispose()); else mat?.dispose();});objectsRef.current.clear();if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement);sceneRef.current=null;};
   },[]);
 
   useEffect(()=>{
@@ -141,7 +141,7 @@ export default function GeometryStudio() {
   const updatePoint=(id:string,axis:"x"|"y"|"z",v:string)=>{const n=Number(v);if(!Number.isFinite(n))return;setModel(m=>({...m,points:m.points.map(p=>p.id===id?{...p,[axis]:n}:p)}));};
   const runCommand=()=>{const raw=command.trim();if(!raw)return;
     const m=raw.match(/^(?:([A-Za-z][A-Za-z0-9′']*)\s*=\s*)?\(\s*(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)\s*\)$/);
-    if(m){let name=m[1]||"P";let i=1,base=name;while(model.points.some(p=>p.name===name))name=base+(++i);const p={id:uid(),name,x:+m[2],y:+m[3],z:+m[4],color:palette[model.points.length%palette.length]};setModel(v=>({...v,points:[...v.points,p]}));setSelected([p.id]);setCommand("");notify("Đã thêm điểm "+name);return;}
+    if(m){let name=m[1]||"P";let i=1;const base=name;while(model.points.some(p=>p.name===name))name=base+(++i);const p={id:uid(),name,x:+m[2],y:+m[3],z:+m[4],color:palette[model.points.length%palette.length]};setModel(v=>({...v,points:[...v.points,p]}));setSelected([p.id]);setCommand("");notify("Đã thêm điểm "+name);return;}
     const plane=raw.match(/^([+-]?\d*\.?\d*)x\s*([+-]\s*\d*\.?\d*)y\s*([+-]\s*\d*\.?\d*)z\s*=\s*(-?\d+(?:\.\d+)?)$/i);
     if(plane){const coeff=(s:string)=>{const value=s.replace(/\s/g,"");if(value===""||value==="+")return 1;if(value==="-")return -1;return Number(value);};const A=coeff(plane[1]),B=coeff(plane[2]),C=coeff(plane[3]),D=Number(plane[4]);const normal=new THREE.Vector3(A,B,C);if(normal.lengthSq()<1e-8){notify("Phương trình mặt phẳng không hợp lệ.");return;}const center=normal.clone().multiplyScalar(D/normal.lengthSq());const geom=new THREE.PlaneGeometry(12,12);const mat=new THREE.MeshBasicMaterial({color:"#a78bfa",transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false});const mesh=new THREE.Mesh(geom,mat);mesh.position.copy(center);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),normal.normalize());const id=uid();mesh.userData.objectId=id;sceneRef.current?.add(mesh);objectsRef.current.set(id,mesh);notify("Đã dựng mặt phẳng từ phương trình. Mặt phẳng được hiển thị trong không gian.");setCommand("");return;}
     notify("Cú pháp chưa hỗ trợ. Dùng S = (1.5, 1, 3.5) hoặc 2x + y - z = 0.");
@@ -149,7 +149,6 @@ export default function GeometryStudio() {
   const addPoint=()=>{let name="P"+(model.points.length+1);let i=1,base=name;while(model.points.some(p=>p.name===name))name=base+(++i);const p={id:uid(),name,x:0,y:1,z:0,color:palette[model.points.length%palette.length]};setModel(m=>({...m,points:[...m.points,p]}));setSelected([p.id]);setTool("select");notify("Đã thêm điểm "+name+". Chỉnh tọa độ ở bảng thuộc tính.");};
   const load=(kind:string)=>{const next=preset(kind);setModelAndSelect(next,[next.points[0].id]);setTool("select");setMenu(null);notify("Đã nạp "+next.name.toLowerCase()+".");};
   const objectName=(id:string)=>{const p=pointMap.get(id);if(p)return "Điểm "+p.name;const e=model.edges.find(x=>x.id===id);if(e)return "Đoạn "+(pointMap.get(e.a)?.name??e.a)+(pointMap.get(e.b)?.name??e.b);const f=model.faces.find(x=>x.id===id);if(f)return "Mặt ("+f.points.map(x=>pointMap.get(x)?.name??x).join(", ")+")";return "Mặt phẳng phương trình";};
-  const selectedPoints=selected.filter(id=>pointMap.has(id));
   const selectedEdge=model.edges.find(e=>selected.includes(e.id));
   const selectedFace=model.faces.find(f=>selected.includes(f.id));
   const menuEdge=menu ? model.edges.find(e=>e.id===menu.ids[0]) : undefined;
