@@ -60,7 +60,6 @@ export default function GeometryStudio() {
   const [showGrid,setShowGrid] = useState(true);
   const [showLabels,setShowLabels] = useState(true);
   const [view,setView] = useState("3D");
-  const [dragRect,setDragRect] = useState<{x:number;y:number;w:number;h:number}|null>(null);
   const [rename,setRename] = useState("");
   const pointMap = useMemo(()=>new Map(model.points.map(p=>[p.id,p])),[model.points]);
   const selectedObject = useMemo(()=>{
@@ -128,7 +127,7 @@ export default function GeometryStudio() {
     model.points.forEach(p=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(.105,18,14),new THREE.MeshStandardMaterial({color:p.color,roughness:.45}));
       mesh.position.set(p.x,p.y,p.z);add(p.id,mesh);
       if(showLabels){const canvas=document.createElement("canvas");canvas.width=256;canvas.height=96;const ctx=canvas.getContext("2d");if(ctx){ctx.font="bold 48px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=7;ctx.strokeStyle="#0b1220";ctx.strokeText(p.name,128,48);ctx.fillStyle="#f8fafc";ctx.fillText(p.name,128,48);}
-        const tex=new THREE.CanvasTexture(canvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.scale.set(.72,.27,1);sprite.position.set(p.x+.16,p.y+.2,p.z);add("label:"+p.id,sprite);}
+        const tex=new THREE.CanvasTexture(canvas);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sprite.raycast=()=>{};sprite.scale.set(.72,.27,1);sprite.position.set(p.x+.16,p.y+.2,p.z);add("label:"+p.id,sprite);}
     });
     const grid=scene.getObjectByName("grid"),axes=scene.getObjectByName("axes");if(grid)grid.visible=showGrid;if(axes)axes.visible=showGrid;
   },[model,showLabels,showGrid,pointMap]);
