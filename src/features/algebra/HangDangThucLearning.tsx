@@ -260,7 +260,6 @@ function AreaDiagram({ a, b, type }: { a: number; b: number; type: Identity["typ
   if (type === "diff-two-sq") {
     const side = a * unit;
     const cut = b * unit;
-    const remain = side - cut;
     return (
       <svg viewBox="0 0 390 340" role="img" aria-label="Hình vuông lớn trừ đi hình vuông nhỏ để tạo hiệu hai bình phương" className="w-full">
         <rect x={x} y={y} width={side} height={side} fill="#93c5fd" stroke="#334155" strokeWidth="2" />
@@ -285,16 +284,6 @@ function AreaDiagram({ a, b, type }: { a: number; b: number; type: Identity["typ
       </div>
       <p className="mt-4 text-sm text-slate-600">Các nhóm hạng tử tạo nên khai triển lập phương.</p>
       <p className="mt-2 text-xs text-slate-500">Với a = {a}, b = {b}, (a + b)³ = {lhs.toLocaleString("vi-VN")}</p>
-    </div>
-  );
-}
-
-function FormulaHeader({ title, eyebrow, description }: { title: string; eyebrow: string; description: string }) {
-  return (
-    <div>
-      <p className="text-xs font-bold uppercase tracking-[.18em] text-teal-700">{eyebrow}</p>
-      <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{title}</h2>
-      <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{description}</p>
     </div>
   );
 }
