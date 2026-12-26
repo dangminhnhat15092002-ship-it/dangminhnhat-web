@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TopBar from "@/components/whiteboard/TopBar";
 import PropertyPanel from "@/components/whiteboard/PropertyPanel";
 import Toolbar from "@/components/whiteboard/Toolbar";
