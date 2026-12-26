@@ -1,0 +1,27 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import TopBar from "@/components/whiteboard/TopBar";
+import PropertyPanel from "@/components/whiteboard/PropertyPanel";
+import Toolbar from "@/components/whiteboard/Toolbar";
+import WhiteboardCanvas from "@/components/whiteboard/WhiteboardCanvas";
+import type { GridStyle, StrokeStyle, ToolType, WhiteboardElement } from "@/types/whiteboard";
+export default function WhiteboardPage(){
+ const [title,setTitle]=useState("Bảng giảng dạy trực quan"),[activeTool,setActiveTool]=useState<ToolType>("pen");
+ const [strokeColor,setStrokeColor]=useState("#0f172a"),[fillColor,setFillColor]=useState("transparent"),[strokeWidth,setStrokeWidth]=useState(2),[strokeStyle,setStrokeStyle]=useState<StrokeStyle>("solid"),[gridStyle,setGridStyle]=useState<GridStyle>("dots"),[zoom,setZoom]=useState(1);
+ const [elements,setElements]=useState<WhiteboardElement[]>([]),[history,setHistory]=useState<WhiteboardElement[][]>([[]]),[historyIndex,setHistoryIndex]=useState(0),[selectedId,setSelectedId]=useState<string|null>(null);
+ const canvasRef=useRef<HTMLCanvasElement|null>(null);
+ const elementsRef=useRef(elements);elementsRef.current=elements;const historyRef=useRef(history);historyRef.current=history;const indexRef=useRef(historyIndex);indexRef.current=historyIndex;
+ const commitHistory=useCallback((next:WhiteboardElement[])=>{const sliced=historyRef.current.slice(0,indexRef.current+1);const updated=[...sliced,next];historyRef.current=updated;indexRef.current=updated.length-1;setHistory(updated);setHistoryIndex(updated.length-1);},[]);
+ const undo=useCallback(()=>{const i=indexRef.current;if(i>0){const n=i-1;indexRef.current=n;setHistoryIndex(n);setElements(historyRef.current[n]);setSelectedId(null);}},[]);
+ const redo=useCallback(()=>{const i=indexRef.current,h=historyRef.current;if(i<h.length-1){const n=i+1;indexRef.current=n;setHistoryIndex(n);setElements(h[n]);setSelectedId(null);}},[]);
+ const updateSelected=(patch:Partial<WhiteboardElement>)=>{if(!selectedId)return;const next=elementsRef.current.map(el=>el.id===selectedId?{...el,...patch}:el);setElements(next);commitHistory(next);};
+ const deleteSelected=()=>{if(!selectedId)return;const next=elementsRef.current.filter(el=>el.id!==selectedId);setElements(next);commitHistory(next);setSelectedId(null);};
+ const clear=()=>{if(!elementsRef.current.length)return;setElements([]);commitHistory([]);setSelectedId(null);};
+ const exportPNG=()=>{const source=canvasRef.current;if(!source)return;const output=document.createElement("canvas"),scale=2;output.width=source.width*scale;output.height=source.height*scale;const ctx=output.getContext("2d");if(!ctx)return;ctx.scale(scale,scale);ctx.drawImage(source,0,0,source.width,source.height,0,0,source.width,source.height);const link=document.createElement("a");link.download=`${title.trim().replace(/[^a-z0-9-_ ]/gi,"").replace(/\s+/g,"-")||"bang-trang"}.png`;link.href=output.toDataURL("image/png");link.click();};
+ useEffect(()=>{const onKey=(e:KeyboardEvent)=>{const target=e.target as HTMLElement|null;if(target&&(target.tagName==="INPUT"||target.tagName==="TEXTAREA"||target.isContentEditable))return;const mod=e.ctrlKey||e.metaKey;if(mod&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo();return;}if(mod&&e.key.toLowerCase()==="y"){e.preventDefault();redo();return;}if((e.key==="Delete"||e.key==="Backspace")&&selectedId){e.preventDefault();deleteSelected();return;}const map:Record<string,ToolType>={v:"select",h:"hand",p:"pen",m:"highlighter",e:"eraser",r:"rectangle",o:"circle",g:"triangle",a:"arrow",t:"text",s:"sticky"};const tool=map[e.key.toLowerCase()];if(tool)setActiveTool(tool);};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey);},[undo,redo,selectedId]);
+ return <main className="fixed inset-0 z-[60] overflow-hidden bg-slate-50"><div className="absolute inset-0"><WhiteboardCanvas elements={elements} setElements={setElements} onCommitHistory={commitHistory} activeTool={activeTool} setActiveTool={setActiveTool} strokeColor={strokeColor} fillColor={fillColor} strokeWidth={strokeWidth} strokeStyle={strokeStyle} gridStyle={gridStyle} zoom={zoom} setZoom={setZoom} selectedId={selectedId} setSelectedId={setSelectedId} canvasRef={canvasRef}/></div>
+ <TopBar title={title} setTitle={setTitle} canUndo={historyIndex>0} canRedo={historyIndex<history.length-1} onUndo={undo} onRedo={redo} zoom={zoom} onZoomIn={()=>setZoom(v=>Math.min(3,+(v+.15).toFixed(2)))} onZoomOut={()=>setZoom(v=>Math.max(.25,+(v-.15).toFixed(2)))} onResetZoom={()=>setZoom(1)} gridStyle={gridStyle} onToggleGrid={()=>setGridStyle(v=>v==="dots"?"lines":v==="lines"?"none":"dots")} onExportPNG={exportPNG} onClearCanvas={clear}/>
+ <PropertyPanel strokeColor={strokeColor} setStrokeColor={v=>{setStrokeColor(v);updateSelected({strokeColor:v});}} fillColor={fillColor} setFillColor={v=>{setFillColor(v);updateSelected({fillColor:v});}} strokeWidth={strokeWidth} setStrokeWidth={v=>{setStrokeWidth(v);updateSelected({strokeWidth:v});}} strokeStyle={strokeStyle} setStrokeStyle={v=>{setStrokeStyle(v);updateSelected({strokeStyle:v});}} hasSelection={!!selectedId} onDeleteSelected={deleteSelected}/>
+ <Toolbar activeTool={activeTool} setActiveTool={setActiveTool}/><div className="pointer-events-none fixed bottom-20 right-4 z-20 rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-1.5 text-[10px] text-slate-500 shadow-sm backdrop-blur-sm">Space + kéo để di chuyển · Ctrl + lăn để thu phóng</div>
+ </main>;
+}
