@@ -7,7 +7,7 @@ const NAV_ITEMS=[
  {label:"Trang chủ",href:"/",icon:"home" as const},
  {label:"Hình học 3D",href:"/studio-3d",icon:"box" as const},
  {label:"Đại số",href:"/hang-dang-thuc",icon:"percent" as const},
- {label:"Bảng trắng",href:"/whiteboard",icon:"edit" as const},
+ {label:"Bảng trắng",href:"/whiteboard",icon:"layers" as const},
  {label:"Tin học",href:"/tin-hoc",icon:"terminal" as const,disabled:true},
  {label:"Tài nguyên",href:"/tai-nguyen",icon:"folder" as const,disabled:true}
 ];
