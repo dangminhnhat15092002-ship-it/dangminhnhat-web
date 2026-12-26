@@ -1,6 +1,6 @@
 "use client";
-import type { SVGProps } from "react";
-const paths:Record<string,React.ReactNode>={
+import type { ReactNode, SVGProps } from "react";
+const paths:Record<string,ReactNode>={
  "arrow-left":<><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></>,
  undo:<><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 1 2.6 6.4"/></>,
  redo:<><path d="M21 7v6h-6"/><path d="M21 13a9 9 0 1 0-2.6 6.4"/></>,
