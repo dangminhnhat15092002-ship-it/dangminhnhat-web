@@ -28,3 +28,14 @@ body {
 button, input { font: inherit; }
 
 ::selection { background: rgba(13, 148, 136, .16); }
+
+
+/* User preference: reduce interface motion. */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  scroll-behavior: auto !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
