@@ -130,8 +130,31 @@
     .lobby-wrap {
       max-width: 540px;
       margin: 32px auto;
-      padding: 0 16px;
+      padding: 0 16px 96px;
     }
+    #btnStartExam {
+      position: fixed;
+      left: 50%;
+      bottom: max(12px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(508px, calc(100vw - 32px));
+      z-index: 120;
+      box-shadow: 0 8px 28px rgba(15,23,42,.24);
+    }
+    #btnStartExam:disabled { opacity: .88; }
+    body.exam-no-select, body.exam-no-select * { user-select: none !important; -webkit-user-select: none !important; }
+    body.exam-no-select input, body.exam-no-select textarea { user-select: text !important; -webkit-user-select: text !important; }
+    .fullscreen-lock-overlay {
+      display: none; position: fixed; inset: 0; z-index: 99999;
+      align-items: center; justify-content: center; padding: 24px;
+      background: #071426; color: #fff; text-align: center;
+    }
+    .fullscreen-lock-overlay.active { display: flex; }
+    .fullscreen-lock-card { width: min(460px, 100%); padding: 30px 24px; border: 1px solid rgba(255,255,255,.18); border-radius: 18px; background: #10294a; box-shadow: 0 24px 80px rgba(0,0,0,.4); }
+    .fullscreen-lock-card h2 { font-size: 22px; margin: 0 0 10px; }
+    .fullscreen-lock-card p { color: #d5e2f2; line-height: 1.65; margin-bottom: 20px; }
+    .fullscreen-lock-card button { width: 100%; border: 0; border-radius: 10px; padding: 13px 16px; background: #2563eb; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .fullscreen-lock-card button:disabled { opacity: .65; cursor: wait; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -570,6 +593,14 @@
   </header>
 
   <div class="violation-banner" id="violationBanner"></div>
+  <div id="fullscreenLockOverlay" class="fullscreen-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="fullscreenLockTitle">
+    <div class="fullscreen-lock-card">
+      <div style="font-size:42px;margin-bottom:12px">⛔</div>
+      <h2 id="fullscreenLockTitle">BÀI THI ĐANG TẠM ẨN</h2>
+      <p>Em đã thoát chế độ toàn màn hình. Nội dung bài thi đã được che lại và sự việc đã được ghi nhận. Nhấn nút bên dưới để quay lại chế độ toàn màn hình và tiếp tục làm bài.</p>
+      <button id="btnResumeFullscreen" type="button" onclick="resumeFullscreen()">QUAY LẠI LÀM BÀI</button>
+    </div>
+  </div>
 
   <!-- VIEW 1: ĐĂNG NHẬP PHÒNG THI -->
   <div id="viewLobby" class="view active">
@@ -807,6 +838,9 @@
   let adminPassCache = "";
   let currentAttemptId = "";
   let adminRefreshTimer = null;
+  let examSessionOpen = false;
+  let sessionPollTimer = null;
+  let antiCheatInstalled = false;
 
   function getClientToken() {
     let tk = localStorage.getItem("btx_client_token");
@@ -830,17 +864,43 @@
       const res = await fetch(APPS_SCRIPT_URL + "?action=init");
       const data = await res.json();
       if (data.ok) {
-        classesData = data.classes;
-        maxViolations = data.maxViolations || 3;
+        classesData = data.classes || {};
+        maxViolations = data.maxViolations ?? 3;
+        examSessionOpen = Boolean(data.isOpen);
         populateClasses();
-        if (!data.isOpen) {
-          showLobbyAlert("error", "Phòng thi hiện đang KHÓA. Vui lòng đợi giáo viên mở đề.");
-        }
+        updateStartButton();
+        if (!examSessionOpen) showLobbyAlert("info", "Phòng thi hiện chưa mở. Em hãy chờ giáo viên bấm BẮT ĐẦU CA THI.");
       }
     } catch (e) {
       classesData = FALLBACK_CLASSES;
       populateClasses();
-      showLobbyAlert("error", "Không kết nối được máy chủ Google Sheets. Đang dùng dữ liệu dự phòng.");
+      examSessionOpen = false;
+      updateStartButton();
+      showLobbyAlert("error", "Không kết nối được máy chủ. Hệ thống đang khóa nút vào thi để tránh vào nhầm ca.");
+    }
+  }
+
+  function updateStartButton() {
+    const btn = document.getElementById("btnStartExam");
+    if (!btn) return;
+    btn.disabled = !examSessionOpen;
+    btn.textContent = examSessionOpen ? "BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)" : "CHỜ GIÁO VIÊN MỞ CA THI";
+  }
+
+  async function refreshLobbySessionStatus() {
+    if (!APPS_SCRIPT_URL) { examSessionOpen = false; updateStartButton(); return; }
+    try {
+      const response = await fetch(APPS_SCRIPT_URL + "?action=init", { cache: "no-store" });
+      const data = await response.json();
+      if (!data.ok) throw new Error(data.error || "Không đọc được trạng thái ca thi.");
+      examSessionOpen = Boolean(data.isOpen);
+      if (data.classes) { classesData = data.classes; populateClasses(); }
+      updateStartButton();
+      if (!examSessionOpen && !currentStudent) showLobbyAlert("info", "Phòng thi chưa mở. Em hãy chờ giáo viên bắt đầu ca thi.");
+      else if (examSessionOpen && !currentStudent) showLobbyAlert("info", "Ca thi đã mở. Em có thể đăng nhập để bắt đầu làm bài.");
+    } catch (_) {
+      examSessionOpen = false;
+      updateStartButton();
     }
   }
 
@@ -876,10 +936,24 @@
 
   function requestFullScreenSafe() {
     const el = document.documentElement;
-    if (el.requestFullscreen) {
-      el.requestFullscreen().catch(() => {});
-    } else if (el.webkitRequestFullscreen) {
-      el.webkitRequestFullscreen();
+    if (el.requestFullscreen) return el.requestFullscreen().then(() => true).catch(() => false);
+    if (el.webkitRequestFullscreen) {
+      try { el.webkitRequestFullscreen(); return Promise.resolve(Boolean(document.webkitFullscreenElement)); }
+      catch (_) { return Promise.resolve(false); }
+    }
+    return Promise.resolve(false);
+  }
+
+  async function resumeFullscreen() {
+    const btn = document.getElementById("btnResumeFullscreen");
+    btn.disabled = true;
+    const entered = await requestFullScreenSafe();
+    btn.disabled = false;
+    if (entered && document.fullscreenElement) {
+      document.getElementById("fullscreenLockOverlay").classList.remove("active");
+      showViolationWarning("Em đã quay lại chế độ toàn màn hình. Hãy tiếp tục làm bài.");
+    } else {
+      alert("Chưa thể bật toàn màn hình. Em hãy nhấn nút một lần nữa hoặc báo giáo viên hỗ trợ.");
     }
   }
 
@@ -898,13 +972,23 @@
       return;
     }
 
+    if (!examSessionOpen) {
+      showLobbyAlert("error", "Giáo viên chưa mở ca thi. Em chưa thể vào làm bài.");
+      return;
+    }
     const stu = classesData[lop][Number(stuIdx)];
     const token = getClientToken();
     const btn = document.getElementById("btnStartExam");
     btn.disabled = true;
     btn.textContent = "Đang xác thực & tải đề...";
 
-    requestFullScreenSafe();
+    const fullscreenEntered = await requestFullScreenSafe();
+    if (!fullscreenEntered) {
+      btn.disabled = false;
+      btn.textContent = examSessionOpen ? "BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)" : "CHỜ GIÁO VIÊN MỞ CA THI";
+      showLobbyAlert("error", "Trình duyệt chưa cho phép toàn màn hình. Em hãy bấm lại nút và chọn cho phép.");
+      return;
+    }
 
     if (!APPS_SCRIPT_URL) {
       if (examPass.toUpperCase() !== "TIN10HK1") {
@@ -992,6 +1076,32 @@
 
   // CHỐNG CHUYỂN TAB & THOÁT TOÀN MÀN HÌNH
   function setupAntiCheatListeners() {
+    if (antiCheatInstalled) return;
+    antiCheatInstalled = true;
+    document.body.classList.add("exam-no-select");
+
+    const blockClipboard = (event, label) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (examActive) recordViolation(label);
+    };
+    ["copy", "cut", "paste", "beforecopy", "beforecut", "beforepaste"].forEach(type => {
+      document.addEventListener(type, event => blockClipboard(event, "Thử sao chép hoặc dán nội dung"), true);
+    });
+    document.addEventListener("contextmenu", event => {
+      if (examActive) blockClipboard(event, "Mở menu chuột phải trong bài thi");
+    }, true);
+    document.addEventListener("dragstart", event => {
+      if (examActive) blockClipboard(event, "Thử kéo nội dung ra khỏi bài thi");
+    }, true);
+    document.addEventListener("keydown", event => {
+      if (!examActive) return;
+      const key = String(event.key || "").toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && ["c", "v", "x", "a", "p", "s"].includes(key) || (event.shiftKey && key === "insert")) {
+        blockClipboard(event, "Thử dùng phím tắt sao chép/dán hoặc trích xuất nội dung");
+      }
+    }, true);
+
     document.addEventListener("visibilitychange", () => {
       if (examActive && document.hidden) {
         recordViolation("Chuyển sang tab hoặc cửa sổ khác");
@@ -1003,8 +1113,12 @@
       }
     });
     document.addEventListener("fullscreenchange", () => {
+      const overlay = document.getElementById("fullscreenLockOverlay");
       if (examActive && !document.fullscreenElement) {
+        overlay.classList.add("active");
         recordViolation("Thoát chế độ Toàn màn hình");
+      } else if (document.fullscreenElement) {
+        overlay.classList.remove("active");
       }
     });
   }
@@ -1566,7 +1680,10 @@
       .replace(/"/g, "&quot;");
   }
 
-  initApp();
+  initApp().then(() => {
+    if (sessionPollTimer) clearInterval(sessionPollTimer);
+    sessionPollTimer = setInterval(refreshLobbySessionStatus, 8000);
+  });
 </script>
 </body>
 </html>
