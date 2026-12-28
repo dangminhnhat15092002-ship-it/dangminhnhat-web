@@ -174,6 +174,34 @@
       .card { padding: 18px; }
       #btnStartExam { min-height: 48px; }
     }
+    /* Tối ưu chiều cao màn hình: ở zoom 100% vẫn thấy trọn thẻ đăng nhập trên màn hình thấp */
+    @media (max-height: 820px) {
+      #viewLobby .lobby-wrap {
+        margin-top: 10px;
+        margin-bottom: 10px;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+      }
+      #viewLobby .card { padding: 18px; }
+      #viewLobby .lobby-title { margin-bottom: 12px; }
+      #viewLobby .lobby-title h2 { font-size: 18px; }
+      #viewLobby .form-group { margin-bottom: 9px; }
+      #viewLobby .form-control { padding-top: 8px; padding-bottom: 8px; }
+      #viewLobby .rules-box { margin: 10px 0; padding: 9px 11px; font-size: 11.5px; line-height: 1.4; }
+      #viewLobby .rules-box li { margin-bottom: 2px; }
+      #btnStartExam { margin-top: 12px; min-height: 44px; padding: 10px 12px; }
+    }
+    @media (max-height: 680px) {
+      #viewLobby .lobby-wrap { margin-top: 6px; margin-bottom: 6px; }
+      #viewLobby .card { padding: 14px; }
+      #viewLobby .lobby-title { margin-bottom: 8px; }
+      #viewLobby .lobby-title h2 { font-size: 17px; }
+      #viewLobby .lobby-title p { font-size: 12px; }
+      #viewLobby .form-group { margin-bottom: 7px; }
+      #viewLobby .form-control { padding-top: 7px; padding-bottom: 7px; }
+      #viewLobby .rules-box { margin: 8px 0; padding: 8px 10px; font-size: 11px; line-height: 1.32; }
+      #btnStartExam { margin-top: 9px; min-height: 42px; padding: 9px 10px; font-size: 14px; }
+    }
+
     body.exam-no-select, body.exam-no-select * { user-select: none !important; -webkit-user-select: none !important; }
     body.exam-no-select input, body.exam-no-select textarea { user-select: text !important; -webkit-user-select: text !important; }
     .fullscreen-lock-overlay {
