@@ -1356,10 +1356,12 @@
         handleServerStop(data);
       } else {
         examActive = true;
+        startCountdown();
         alert("Lỗi khi nộp bài: " + data.error);
       }
     } catch (e) {
       examActive = true;
+      startCountdown();
       alert("Lỗi mạng khi nộp bài, vui lòng giữ nguyên màn hình và báo giáo viên!");
     }
   }
