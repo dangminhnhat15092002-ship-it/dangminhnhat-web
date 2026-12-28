@@ -699,22 +699,26 @@
         <div id="lobbyAlert" class="alert"></div>
 
         <div class="form-group">
-          <label>1. Chọn Lớp</label>
-          <select id="selectClass" class="form-control" onchange="onClassChange()">
-            <option value="">-- Đang tải danh sách lớp... --</option>
-          </select>
+          <label>1. Nhập mã ca thi (giáo viên cung cấp)</label>
+          <input type="text" id="inputExamPass" class="form-control" placeholder="Nhập mã ca thi..." autocomplete="off" />
         </div>
+        <button id="btnVerifyCode" type="button" class="btn-primary" style="margin:0 0 14px;" onclick="verifyExamCode()">XÁC NHẬN MÃ CA THI</button>
+        <div id="codeVerifiedNotice" style="display:none;margin:0 0 14px;padding:10px 12px;border:1px solid #bbf7d0;border-radius:8px;background:#f0fdf4;color:#166534;font-size:13px;font-weight:650;">✓ Mã ca thi hợp lệ. Em hãy chọn lớp và họ tên.</div>
 
-        <div class="form-group">
-          <label>2. Chọn Họ và tên học sinh</label>
-          <select id="selectStudent" class="form-control">
-            <option value="">-- Chọn lớp trước --</option>
-          </select>
-        </div>
+        <div id="studentIdentityFields" style="display:none;">
+          <div class="form-group">
+            <label>2. Chọn Lớp</label>
+            <select id="selectClass" class="form-control" onchange="onClassChange()">
+              <option value="">-- Chọn lớp --</option>
+            </select>
+          </div>
 
-        <div class="form-group">
-          <label>3. Nhập Mã ca thi (Giáo viên đọc tại lớp)</label>
-          <input type="text" id="inputExamPass" class="form-control" placeholder="Ví dụ: T3281226" autocomplete="off" />
+          <div class="form-group">
+            <label>3. Chọn Họ và tên học sinh</label>
+            <select id="selectStudent" class="form-control">
+              <option value="">-- Chọn lớp trước --</option>
+            </select>
+          </div>
         </div>
 
         <div class="rules-box">
@@ -727,7 +731,7 @@
           </ul>
         </div>
 
-        <button id="btnStartExam" class="btn-primary" onclick="startExam()" disabled>ĐANG KIỂM TRA CA THI...</button>
+        <button id="btnStartExam" class="btn-primary" style="display:none;" onclick="startExam()" disabled>BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)</button>
       </div>
     </div>
   </div>
@@ -946,6 +950,8 @@
   let currentAttemptId = "";
   let adminRefreshTimer = null;
   let examSessionOpen = false;
+  let sessionCodeVerified = false;
+  let sessionCodeValidatedValue = "";
   let sessionPollTimer = null;
   let antiCheatInstalled = false;
 
@@ -958,65 +964,109 @@
     return tk;
   }
 
-  // Khởi tạo dữ liệu lớp
+  // Khởi tạo: chỉ tải trạng thái ca thi, KHÔNG tải danh sách học sinh công khai.
   async function initApp() {
-    const selClass = document.getElementById("selectClass");
     if (!APPS_SCRIPT_URL) {
-      classesData = FALLBACK_CLASSES;
-      populateClasses();
       examSessionOpen = false;
       updateStartButton();
-      showLobbyAlert("error", "Chưa kết nối máy chủ ca thi. Không thể bắt đầu bài thi.");
+      showLobbyAlert("error", "Chưa kết nối máy chủ ca thi. Không thể xác thực mã.");
       return;
     }
     try {
-      const res = await fetch(APPS_SCRIPT_URL + "?action=init");
+      const res = await fetch(APPS_SCRIPT_URL + "?action=init", { cache: "no-store" });
       const data = await res.json();
-      if (data.ok) {
-        classesData = data.classes || {};
-        maxViolations = data.maxViolations ?? 3;
-        examSessionOpen = Boolean(data.isOpen);
-        populateClasses();
-        updateStartButton();
-        if (!examSessionOpen) showLobbyAlert("info", "Phòng thi hiện chưa mở. Em hãy chờ giáo viên bấm BẮT ĐẦU CA THI.");
-      }
+      if (!data.ok) throw new Error(data.error || "Không đọc được trạng thái ca thi.");
+      maxViolations = data.maxViolations ?? 3;
+      examSessionOpen = Boolean(data.isOpen);
+      updateStartButton();
+      if (!examSessionOpen) showLobbyAlert("info", "Phòng thi chưa mở. Khi giáo viên bắt đầu ca thi, em nhập mã ca thi để tiếp tục.");
+      else showLobbyAlert("info", "Ca thi đã mở. Em nhập mã ca thi giáo viên cung cấp để hiện danh sách lớp và học sinh.");
     } catch (e) {
-      classesData = FALLBACK_CLASSES;
-      populateClasses();
       examSessionOpen = false;
       updateStartButton();
-      showLobbyAlert("error", "Không kết nối được máy chủ. Hệ thống đang khóa nút vào thi để tránh vào nhầm ca.");
+      showLobbyAlert("error", "Không kết nối được máy chủ. Hệ thống đang khóa chức năng vào thi.");
     }
+  }
+
+  function resetStudentIdentityGate() {
+    sessionCodeVerified = false;
+    sessionCodeValidatedValue = "";
+    classesData = {};
+    const fields = document.getElementById("studentIdentityFields");
+    const notice = document.getElementById("codeVerifiedNotice");
+    const verifyBtn = document.getElementById("btnVerifyCode");
+    const startBtn = document.getElementById("btnStartExam");
+    if (fields) fields.style.display = "none";
+    if (notice) notice.style.display = "none";
+    if (verifyBtn) { verifyBtn.style.display = "block"; verifyBtn.disabled = false; verifyBtn.textContent = "XÁC NHẬN MÃ CA THI"; }
+    if (startBtn) startBtn.style.display = "none";
+    const cls = document.getElementById("selectClass");
+    const stu = document.getElementById("selectStudent");
+    if (cls) cls.innerHTML = '<option value="">-- Chọn lớp --</option>';
+    if (stu) stu.innerHTML = '<option value="">-- Chọn lớp trước --</option>';
   }
 
   function updateStartButton() {
     const btn = document.getElementById("btnStartExam");
     if (!btn) return;
-    btn.disabled = !examSessionOpen;
-    btn.textContent = examSessionOpen ? "BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)" : "CHỜ GIÁO VIÊN MỞ CA THI";
+    const ready = examSessionOpen && sessionCodeVerified;
+    btn.style.display = ready ? "block" : "none";
+    btn.disabled = !ready;
+    btn.textContent = "BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)";
+  }
+
+  async function verifyExamCode() {
+    const input = document.getElementById("inputExamPass");
+    const code = input.value.trim().toUpperCase();
+    const verifyBtn = document.getElementById("btnVerifyCode");
+    if (!code) { showLobbyAlert("error", "Em hãy nhập mã ca thi do giáo viên cung cấp."); input.focus(); return; }
+    if (!examSessionOpen) { showLobbyAlert("error", "Giáo viên chưa mở ca thi. Em chưa thể xác thực mã."); return; }
+    if (!APPS_SCRIPT_URL) { showLobbyAlert("error", "Không kết nối được máy chủ xác thực mã."); return; }
+
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = "ĐANG KIỂM TRA MÃ...";
+    try {
+      const url = APPS_SCRIPT_URL + "?action=validateCode&code=" + encodeURIComponent(code) + "&_=" + Date.now();
+      const response = await fetch(url, { cache: "no-store" });
+      const data = await response.json();
+      if (!data.ok) throw new Error(data.error || "Mã ca thi không hợp lệ.");
+      if (!data.classes || !Object.keys(data.classes).length) throw new Error("Mã ca thi đúng nhưng chưa có danh sách học sinh phù hợp trong ca này.");
+
+      classesData = data.classes;
+      populateClasses();
+      sessionCodeVerified = true;
+      sessionCodeValidatedValue = code;
+      document.getElementById("studentIdentityFields").style.display = "block";
+      document.getElementById("codeVerifiedNotice").style.display = "block";
+      verifyBtn.style.display = "none";
+      updateStartButton();
+      showLobbyAlert("info", "Mã ca thi hợp lệ. Em hãy chọn đúng lớp và họ tên của mình.");
+    } catch (err) {
+      sessionCodeVerified = false;
+      sessionCodeValidatedValue = "";
+      verifyBtn.disabled = false;
+      verifyBtn.textContent = "XÁC NHẬN MÃ CA THI";
+      showLobbyAlert("error", err.message || "Không xác thực được mã ca thi.");
+    }
   }
 
   async function refreshLobbySessionStatus() {
-    if (!APPS_SCRIPT_URL) { examSessionOpen = false; updateStartButton(); return; }
+    if (!APPS_SCRIPT_URL) { examSessionOpen = false; resetStudentIdentityGate(); updateStartButton(); return; }
     try {
       const response = await fetch(APPS_SCRIPT_URL + "?action=init", { cache: "no-store" });
       const data = await response.json();
       if (!data.ok) throw new Error(data.error || "Không đọc được trạng thái ca thi.");
+      const wasOpen = examSessionOpen;
       examSessionOpen = Boolean(data.isOpen);
-      if (data.classes && JSON.stringify(data.classes) !== JSON.stringify(classesData)) {
-        const previousClass = document.getElementById("selectClass").value;
-        classesData = data.classes;
-        populateClasses();
-        if (previousClass && classesData[previousClass]) {
-          document.getElementById("selectClass").value = previousClass;
-          onClassChange();
-        }
+      if (wasOpen && !examSessionOpen && !currentStudent) {
+        resetStudentIdentityGate();
+        showLobbyAlert("info", "Ca thi đã đóng. Danh sách lớp và học sinh đã được ẩn.");
       }
       updateStartButton();
       if (!examSessionOpen && !currentStudent) showLobbyAlert("info", "Phòng thi chưa mở. Em hãy chờ giáo viên bắt đầu ca thi.");
-      else if (examSessionOpen && !currentStudent) showLobbyAlert("info", "Ca thi đã mở. Em có thể đăng nhập để bắt đầu làm bài.");
     } catch (_) {
       examSessionOpen = false;
+      if (!currentStudent) resetStudentIdentityGate();
       updateStartButton();
     }
   }
@@ -1080,6 +1130,11 @@
     const stuIdx = document.getElementById("selectStudent").value;
     const examPass = document.getElementById("inputExamPass").value.trim();
 
+    if (!sessionCodeVerified || examPass.toUpperCase() !== sessionCodeValidatedValue) {
+      resetStudentIdentityGate();
+      showLobbyAlert("error", "Mã ca thi đã thay đổi hoặc chưa được xác thực. Em hãy xác nhận lại mã.");
+      return;
+    }
     if (!lop || stuIdx === "") {
       showLobbyAlert("error", "Vui lòng chọn đầy đủ Lớp và Họ tên của em!");
       return;
@@ -1798,6 +1853,13 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
+
+  document.getElementById("inputExamPass")?.addEventListener("input", () => {
+    if (sessionCodeVerified) {
+      resetStudentIdentityGate();
+      showLobbyAlert("info", "Mã ca thi đã thay đổi. Em cần xác nhận lại mã trước khi chọn học sinh.");
+    }
+  });
 
   initApp().then(() => {
     if (sessionPollTimer) clearInterval(sessionPollTimer);
