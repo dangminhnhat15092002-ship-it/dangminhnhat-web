@@ -32,8 +32,8 @@ export default function HarmonicMotionPage() {
   const graphRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef({tab,spring,pendulum,circle,running,speed,time,showForce,showVelocity,showGuides,dragging});
   const timeRef = useRef(0);
-  const pendThetaRef.currentRef = useRef(defaults.pendulum.theta);
-  const pendOmegaRef.currentRef = useRef(0);
+  const pendThetaRef = useRef(defaults.pendulum.theta);
+  const pendOmegaRef = useRef(0);
   const liveUpdateRef = useRef(0);
   const historyRef = useRef<Sample[]>([]);
   const frameRef = useRef(0);
@@ -108,13 +108,13 @@ export default function HarmonicMotionPage() {
         ctx.strokeStyle="#3f3f46";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle="#09090b";ctx.beginPath();ctx.arc(px,py,4.5,0,Math.PI*2);ctx.fill();ctx.fillStyle=s.dragging?"#0d9488":"#18181b";ctx.beginPath();ctx.arc(bx,by,15,0,Math.PI*2);ctx.fill();ctx.fillStyle="white";ctx.font="600 10px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("m",bx,by);
         if(s.showVelocity)arrow(bx,by,bx+Math.cos(theta)*clamp(v*45,-75,75),by-Math.sin(theta)*clamp(v*45,-75,75),"#0d9488","v");if(s.showForce)arrow(bx,by,bx+Math.cos(theta)*clamp(-p.m*p.g*Math.sin(theta)*18,-70,70),by-Math.sin(theta)*clamp(-p.m*p.g*Math.sin(theta)*18,-70,70),"#e11d48","F");
         wave(historyRef.current,1,true);
-        setLive({main:`T = 2π√(l/g) = ${T.toFixed(2)} s`,sub:`l = ${p.l.toFixed(2)} m • g = ${p.g.toFixed(2)} m/s² • θ = ${deg.toFixed(1)}°`,values:[signed(deg,1)+"°",signed(v)+" m/s",signed(at)+" m/s²",wd.toFixed(3)+" J",wt.toFixed(3)+" J",(wd+wt).toFixed(3)+" J"]});}
+        if(performance.now()-liveUpdateRef.current>100){liveUpdateRef.current=performance.now();setLive({main:`T = 2π√(l/g) = ${T.toFixed(2)} s`,sub:`l = ${p.l.toFixed(2)} m • g = ${p.g.toFixed(2)} m/s² • θ = ${deg.toFixed(1)}°`,values:[signed(deg,1)+"°",signed(v)+" m/s",signed(at)+" m/s²",wd.toFixed(3)+" J",wt.toFixed(3)+" J",(wd+wt).toFixed(3)+" J"]});}}
       } else {
         const p=s.circle,phase=p.omega*t+p.phi,x=p.A*Math.cos(phase),y=p.A*Math.sin(phase),v=-p.A*p.omega*Math.sin(phase),a=-p.A*p.omega*p.omega*Math.cos(phase),T=2*Math.PI/p.omega,f=1/T;
         const cx=w*.28,cy=h*.5,rmax=Math.min(h*.38,w*.21),scale=rmax/10,r=p.A*scale,px=cx+x*scale,py=cy-y*scale;
         ctx.strokeStyle="#d4d4d8";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-rmax-18,cy);ctx.lineTo(cx+rmax+18,cy);ctx.moveTo(cx,cy-rmax-18);ctx.lineTo(cx,cy+rmax+18);ctx.stroke();ctx.strokeStyle="#a1a1aa";ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();arrow(cx,cy,px,py,"#0d9488");ctx.fillStyle="#09090b";ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fill();
         const sx=w*.56,wx=w*.65,ww=w-wx-24,top=cy-rmax-20;ctx.strokeStyle="#52525b";ctx.beginPath();ctx.moveTo(sx-24,top);ctx.lineTo(sx+24,top);ctx.stroke();ctx.strokeStyle="#3f3f46";ctx.beginPath();ctx.moveTo(sx,top);ctx.lineTo(sx,py-12);ctx.stroke();ctx.fillStyle="#09090b";ctx.beginPath();ctx.roundRect(sx-14,py-12,28,24,5);ctx.fill();ctx.strokeStyle="#09090b";ctx.lineWidth=1.8;ctx.beginPath();for(let i=0;i<120;i++){const xx=wx+i/119*ww,yy=cy-p.A*scale*Math.sin(phase-i/119*Math.PI*3.5);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();ctx.fillStyle="#0d9488";ctx.beginPath();ctx.arc(wx,py,4,0,Math.PI*2);ctx.fill();wave(historyRef.current,Math.max(1,p.A));
-        setLive({main:`x = ${p.A.toFixed(1)}·cos(${p.omega.toFixed(1)}t + φ) (cm)`,sub:`ω = ${p.omega.toFixed(2)} rad/s • T = ${T.toFixed(2)} s • f = ${f.toFixed(2)} Hz`,values:[signed(x)+" cm",signed(v,1)+" cm/s",signed(a,1)+" cm/s²",(phase%(2*Math.PI)).toFixed(2)+" rad",T.toFixed(2)+" s",f.toFixed(2)+" Hz"]});}
+        if(performance.now()-liveUpdateRef.current>100){liveUpdateRef.current=performance.now();setLive({main:`x = ${p.A.toFixed(1)}·cos(${p.omega.toFixed(1)}t + φ) (cm)`,sub:`ω = ${p.omega.toFixed(2)} rad/s • T = ${T.toFixed(2)} s • f = ${f.toFixed(2)} Hz`,values:[signed(x)+" cm",signed(v,1)+" cm/s",signed(a,1)+" cm/s²",(phase%(2*Math.PI)).toFixed(2)+" rad",T.toFixed(2)+" s",f.toFixed(2)+" Hz"]});}}
       }
     };
     let liveTimer=0;
