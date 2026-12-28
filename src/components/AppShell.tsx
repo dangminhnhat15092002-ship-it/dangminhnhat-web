@@ -10,7 +10,6 @@ const SearchContext = createContext("");
 export function useToolSearch() { return useContext(SearchContext); }
 
 const STANDALONE_ROUTES = new Set([
-  "/de-thi-hk1-khoi-10",
   "/quan-tri-ca-thi",
   "/whiteboard",
   "/dao-dong-dieu-hoa",
@@ -22,7 +21,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const pathname = usePathname();
 
-  // Exam pages and dedicated workspaces own their entire viewport.
+  // Admin console and dedicated workspaces own their entire viewport. Student exam lobby stays inside the shared app shell; the exam iframe requests fullscreen only after the student starts.
   if (STANDALONE_ROUTES.has(pathname)) return <>{children}</>;
 
   return (
