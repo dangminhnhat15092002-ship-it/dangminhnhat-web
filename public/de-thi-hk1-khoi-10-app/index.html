@@ -30,7 +30,7 @@
     html {
       min-height: 100%;
       height: auto;
-      overflow-x: hidden;
+      overflow-x: clip;
       overflow-y: auto;
       scrollbar-gutter: stable;
     }
@@ -42,7 +42,8 @@
       min-height: 100vh;
       min-height: 100dvh;
       height: auto;
-      overflow-x: hidden;
+      /* clip không tạo scroll container phụ; chỉ html quản lý cuộn dọc */
+      overflow-x: clip;
       overflow-y: visible;
     }
 
@@ -63,6 +64,8 @@
     }
     .topbar .brand { display: none !important; }
     .topbar:has(#headerExamMeta[style*="display:none"]) { display: none; }
+    #viewLobby { position: relative; min-height: 100svh; overflow: visible; }
+    #viewLobby .lobby-wrap { padding-bottom: max(48px, env(safe-area-inset-bottom)); }
     .exam-meta h1 { color: var(--text); }
     .exam-meta .timer-line { color: var(--muted); }
     .student-pill { background: #f1f5f9; color: var(--text); }
