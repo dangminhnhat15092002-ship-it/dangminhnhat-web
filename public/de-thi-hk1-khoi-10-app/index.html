@@ -551,6 +551,7 @@
 
 
     /* BTX dialogs: thông báo nằm trong giao diện, không dùng hộp thoại trình duyệt */
+    @keyframes btxPopIn { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
     .btx-modal { position:fixed; inset:0; z-index:100100; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(8,20,38,.62); backdrop-filter:blur(5px); }
     .btx-modal.active { display:flex; }
     .btx-modal-card { width:min(460px,100%); padding:28px 26px 22px; border:1px solid #e2e8f0; border-radius:18px; background:#fff; color:#0f172a; text-align:center; box-shadow:0 24px 70px rgba(0,0,0,.25); animation:btxPopIn .18s ease-out; }
@@ -1193,11 +1194,13 @@
 
     document.addEventListener("visibilitychange", () => {
       if (examActive && document.hidden) {
+        document.getElementById("fullscreenLockOverlay").classList.add("active");
         recordViolation("Chuyển sang tab hoặc cửa sổ khác");
       }
     });
     window.addEventListener("blur", () => {
       if (examActive) {
+        document.getElementById("fullscreenLockOverlay").classList.add("active");
         recordViolation("Mất tiêu điểm cửa sổ bài thi (mở ứng dụng ngoài)");
       }
     });
@@ -1578,6 +1581,7 @@
     document.getElementById("resP2").textContent = p2;
     document.getElementById("resTN").textContent = tn;
     document.getElementById("resViolations").textContent = violationCount + " lần";
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
 
   // =========================================================================
@@ -1597,7 +1601,7 @@
   async function loadAdminDashboard() {
     const pass = document.getElementById("inputAdminPass").value || adminPassCache;
     if (!APPS_SCRIPT_URL) {
-      alert("Vui lòng gắn đường link APPS_SCRIPT_URL vào file index.html để kết nối dữ liệu Google Sheets!");
+      showBtxDialog({title:"Chưa kết nối máy chủ",message:"Vui lòng cấu hình APPS_SCRIPT_URL để kết nối dữ liệu Google Sheets.",icon:"!"});
       return;
     }
     const res = await fetch(APPS_SCRIPT_URL, {
@@ -1606,7 +1610,7 @@
     });
     const data = await res.json();
     if (!data.ok) {
-      alert(data.error);
+      showBtxDialog({title:"Không thể đăng nhập quản trị",message:data.error||"Thông tin xác thực không hợp lệ.",icon:"!"});
       return;
     }
     adminPassCache = pass;
@@ -1628,7 +1632,7 @@
   async function runAdminAction(action, extra={}) {
     const res = await fetch(APPS_SCRIPT_URL,{method:"POST",body:JSON.stringify({action,adminPass:adminPassCache,...extra})});
     const data = await res.json();
-    if (!data.ok) { alert(data.error || "Không thực hiện được thao tác."); return; }
+    if (!data.ok) { showBtxDialog({title:"Không thực hiện được",message:data.error || "Không thực hiện được thao tác.",icon:"!"}); return; }
     renderAdminData(data.config,data.attempts,data.clock);
   }
 
@@ -1658,7 +1662,7 @@
     });
     const data = await res.json();
     if (data.ok) {
-      alert("Đã cập nhật cấu hình ca thi!");
+      showBtxDialog({title:"Đã cập nhật",message:"Cấu hình ca thi đã được lưu thành công.",icon:"✓"});
       renderAdminData(data.config, data.attempts, data.clock);
     }
   }
@@ -1684,7 +1688,7 @@
     if (val === null) return;
     const num = parseFloat(val.replace(",", "."));
     if (isNaN(num) || num < 0 || num > 1) {
-      alert("Điểm tự luận phải nằm trong khoảng 0 đến 1.0!");
+      showBtxDialog({title:"Điểm không hợp lệ",message:"Điểm tự luận phải nằm trong khoảng 0 đến 1,0.",icon:"!"});
       return;
     }
     const res = await fetch(APPS_SCRIPT_URL, {
@@ -1746,7 +1750,7 @@
         <td style="color:var(--primary);font-weight:700">${a.tongDiem!==""?a.tongDiem:(a.diemTN===""?"-":a.diemTN)}</td>
         <td>${vioBadge}</td>
         <td>
-          <button class="btn-nav" style="padding:4px 8px;font-size:11.5px" onclick="alert(${JSON.stringify(a.baiTL||"(Chưa viết tự luận)")})">Xem TL</button>
+          <button class="btn-nav" style="padding:4px 8px;font-size:11.5px" onclick="showBtxDialog({title:'Bài tự luận',message:${JSON.stringify(a.baiTL||"(Chưa viết tự luận)")},icon:'✎'})">Xem TL</button>
           <button class="btn-nav" style="padding:4px 8px;font-size:11.5px" onclick="gradeEssayPrompt(${aid},${lop},${ten},${JSON.stringify(String(a.diemTL||""))})">Chấm TL</button>
           <button class="btn-nav" style="padding:4px 8px;font-size:11.5px" onclick="lockStudentAttempt(${aid},${!isLocked})">${isLocked?"Mở khóa":"Khóa"}</button>
           <button class="btn-nav" style="padding:4px 8px;font-size:11.5px;color:#dc2626" onclick="deleteStudentAttempt(${aid},${lop},${ten})">Xóa lượt</button>
