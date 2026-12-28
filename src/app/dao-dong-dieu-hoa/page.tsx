@@ -32,6 +32,9 @@ export default function HarmonicMotionPage() {
   const graphRef = useRef<HTMLCanvasElement>(null);
   const stateRef = useRef({tab,spring,pendulum,circle,running,speed,time,showForce,showVelocity,showGuides,dragging});
   const timeRef = useRef(0);
+  const pendThetaRef.currentRef = useRef(defaults.pendulum.theta);
+  const pendOmegaRef.currentRef = useRef(0);
+  const liveUpdateRef = useRef(0);
   const historyRef = useRef<Sample[]>([]);
   const frameRef = useRef(0);
   const dragRef = useRef(false);
@@ -40,6 +43,7 @@ export default function HarmonicMotionPage() {
 
   const reset = useCallback((all=false)=>{
     timeRef.current=0; setTime(0); historyRef.current=[];
+    if(all || tab==="pendulum"){pendThetaRef.current=defaults.pendulum.theta;pendOmegaRef.current=0;}
     if(all || tab==="spring") setSpring({...defaults.spring});
     if(all || tab==="pendulum") setPendulum({...defaults.pendulum});
     if(all || tab==="circle") setCircle({...defaults.circle});
@@ -50,7 +54,7 @@ export default function HarmonicMotionPage() {
     if(!canvas || !graph) return;
     const ctx=canvas.getContext("2d"), gx=graph.getContext("2d");
     if(!ctx || !gx) return;
-    let w=0,h=0,gw=0,gh=0,last=0,pendTheta=defaults.pendulum.theta,pendOmega=0;
+    let w=0,h=0,gw=0,gh=0,last=0;
     const resize=()=>{
       const dpr=Math.min(window.devicePixelRatio||1,2);
       const a=canvas.getBoundingClientRect(),b=graph.getBoundingClientRect();
@@ -95,22 +99,22 @@ export default function HarmonicMotionPage() {
         springLine(wall,bx-29,cy);ctx.fillStyle=s.dragging?"#0d9488":"#18181b";ctx.beginPath();ctx.roundRect(bx-29,cy-25,58,50,8);ctx.fill();ctx.fillStyle="white";ctx.font="600 11px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(p.m.toFixed(2)+"kg",bx,cy);
         if(s.showForce)arrow(bx,cy-40,bx+clamp(-p.k*xm*55,-90,90),cy-40,"#e11d48","F");if(s.showVelocity)arrow(bx,cy+42,bx+clamp(v*1.6,-95,95),cy+42,"#0d9488","v");
         wave(historyRef.current,Math.max(1,p.A));
-        setLive({main:`x = ${p.A.toFixed(1)}·cos(${p.omega.toFixed(1)}t ${p.phi>=0?"+":"-"} ${Math.abs(p.phi).toFixed(2)}) (cm)`,sub:`ω = √(k/m) = ${p.omega.toFixed(2)} rad/s • T = ${(2*Math.PI/p.omega).toFixed(2)} s`,values:[signed(x)+" cm",signed(v,1)+" cm/s",signed(a,1)+" cm/s²",wd.toFixed(4)+" J",wt.toFixed(4)+" J",(wd+wt).toFixed(4)+" J"]});
+        if(performance.now()-liveUpdateRef.current>100){liveUpdateRef.current=performance.now();setLive({main:`x = ${p.A.toFixed(1)}·cos(${p.omega.toFixed(1)}t ${p.phi>=0?"+":"-"} ${Math.abs(p.phi).toFixed(2)}) (cm)`,sub:`ω = √(k/m) = ${p.omega.toFixed(2)} rad/s • T = ${(2*Math.PI/p.omega).toFixed(2)} s`,values:[signed(x)+" cm",signed(v,1)+" cm/s",signed(a,1)+" cm/s²",wd.toFixed(4)+" J",wt.toFixed(4)+" J",(wd+wt).toFixed(4)+" J"]});}
       } else if(s.tab==="pendulum"){
-        const p=s.pendulum,theta=pendTheta,vel=pendOmega*p.l,v=vel,at=-p.g*Math.sin(theta),height=p.l*(1-Math.cos(theta)),wd=.5*p.m*v*v,wt=p.m*p.g*height,T=2*Math.PI*Math.sqrt(p.l/p.g),deg=theta*180/Math.PI;
+        const p=s.pendulum,theta=pendThetaRef.current,vel=pendOmegaRef.current*p.l,v=vel,at=-p.g*Math.sin(theta),height=p.l*(1-Math.cos(theta)),wd=.5*p.m*v*v,wt=p.m*p.g*height,T=2*Math.PI*Math.sqrt(p.l/p.g),deg=theta*180/Math.PI;
         const px=w*.5,py=34,ppm=Math.min(190,Math.max(95,(h-70)/1.5)),r=p.l*ppm,bx=px+r*Math.sin(theta),by=py+r*Math.cos(theta);
         ctx.fillStyle="#e4e4e7";ctx.fillRect(px-70,py-10,140,10);ctx.strokeStyle="#52525b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px-70,py);ctx.lineTo(px+70,py);ctx.stroke();
         if(s.showGuides){ctx.setLineDash([4,4]);ctx.strokeStyle="#a1a1aa";ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py+r+20);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle="#d4d4d8";ctx.beginPath();ctx.arc(px,py,r,Math.PI*.2,Math.PI*.8);ctx.stroke();}
         ctx.strokeStyle="#3f3f46";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle="#09090b";ctx.beginPath();ctx.arc(px,py,4.5,0,Math.PI*2);ctx.fill();ctx.fillStyle=s.dragging?"#0d9488":"#18181b";ctx.beginPath();ctx.arc(bx,by,15,0,Math.PI*2);ctx.fill();ctx.fillStyle="white";ctx.font="600 10px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("m",bx,by);
         if(s.showVelocity)arrow(bx,by,bx+Math.cos(theta)*clamp(v*45,-75,75),by-Math.sin(theta)*clamp(v*45,-75,75),"#0d9488","v");if(s.showForce)arrow(bx,by,bx+Math.cos(theta)*clamp(-p.m*p.g*Math.sin(theta)*18,-70,70),by-Math.sin(theta)*clamp(-p.m*p.g*Math.sin(theta)*18,-70,70),"#e11d48","F");
         wave(historyRef.current,1,true);
-        setLive({main:`T = 2π√(l/g) = ${T.toFixed(2)} s`,sub:`l = ${p.l.toFixed(2)} m • g = ${p.g.toFixed(2)} m/s² • θ = ${deg.toFixed(1)}°`,values:[signed(deg,1)+"°",signed(v)+" m/s",signed(at)+" m/s²",wd.toFixed(3)+" J",wt.toFixed(3)+" J",(wd+wt).toFixed(3)+" J"]});
+        setLive({main:`T = 2π√(l/g) = ${T.toFixed(2)} s`,sub:`l = ${p.l.toFixed(2)} m • g = ${p.g.toFixed(2)} m/s² • θ = ${deg.toFixed(1)}°`,values:[signed(deg,1)+"°",signed(v)+" m/s",signed(at)+" m/s²",wd.toFixed(3)+" J",wt.toFixed(3)+" J",(wd+wt).toFixed(3)+" J"]});}
       } else {
         const p=s.circle,phase=p.omega*t+p.phi,x=p.A*Math.cos(phase),y=p.A*Math.sin(phase),v=-p.A*p.omega*Math.sin(phase),a=-p.A*p.omega*p.omega*Math.cos(phase),T=2*Math.PI/p.omega,f=1/T;
         const cx=w*.28,cy=h*.5,rmax=Math.min(h*.38,w*.21),scale=rmax/10,r=p.A*scale,px=cx+x*scale,py=cy-y*scale;
         ctx.strokeStyle="#d4d4d8";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx-rmax-18,cy);ctx.lineTo(cx+rmax+18,cy);ctx.moveTo(cx,cy-rmax-18);ctx.lineTo(cx,cy+rmax+18);ctx.stroke();ctx.strokeStyle="#a1a1aa";ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.stroke();arrow(cx,cy,px,py,"#0d9488");ctx.fillStyle="#09090b";ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fill();
         const sx=w*.56,wx=w*.65,ww=w-wx-24,top=cy-rmax-20;ctx.strokeStyle="#52525b";ctx.beginPath();ctx.moveTo(sx-24,top);ctx.lineTo(sx+24,top);ctx.stroke();ctx.strokeStyle="#3f3f46";ctx.beginPath();ctx.moveTo(sx,top);ctx.lineTo(sx,py-12);ctx.stroke();ctx.fillStyle="#09090b";ctx.beginPath();ctx.roundRect(sx-14,py-12,28,24,5);ctx.fill();ctx.strokeStyle="#09090b";ctx.lineWidth=1.8;ctx.beginPath();for(let i=0;i<120;i++){const xx=wx+i/119*ww,yy=cy-p.A*scale*Math.sin(phase-i/119*Math.PI*3.5);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();ctx.fillStyle="#0d9488";ctx.beginPath();ctx.arc(wx,py,4,0,Math.PI*2);ctx.fill();wave(historyRef.current,Math.max(1,p.A));
-        setLive({main:`x = ${p.A.toFixed(1)}·cos(${p.omega.toFixed(1)}t + φ) (cm)`,sub:`ω = ${p.omega.toFixed(2)} rad/s • T = ${T.toFixed(2)} s • f = ${f.toFixed(2)} Hz`,values:[signed(x)+" cm",signed(v,1)+" cm/s",signed(a,1)+" cm/s²",(phase%(2*Math.PI)).toFixed(2)+" rad",T.toFixed(2)+" s",f.toFixed(2)+" Hz"]});
+        setLive({main:`x = ${p.A.toFixed(1)}·cos(${p.omega.toFixed(1)}t + φ) (cm)`,sub:`ω = ${p.omega.toFixed(2)} rad/s • T = ${T.toFixed(2)} s • f = ${f.toFixed(2)} Hz`,values:[signed(x)+" cm",signed(v,1)+" cm/s",signed(a,1)+" cm/s²",(phase%(2*Math.PI)).toFixed(2)+" rad",T.toFixed(2)+" s",f.toFixed(2)+" Hz"]});}
       }
     };
     let liveTimer=0;
@@ -120,8 +124,8 @@ export default function HarmonicMotionPage() {
         const step=dt*s.speed;timeRef.current+=step;
         if(s.tab==="pendulum"){
           const p=s.pendulum,acc=(th:number,om:number)=>-(p.g/p.l)*Math.sin(th)-(p.b/p.m)*om;
-          const hstep=step/4;for(let i=0;i<4;i++){const k1t=pendOmega,k1w=acc(pendTheta,pendOmega),k2t=pendOmega+.5*hstep*k1w,k2w=acc(pendTheta+.5*hstep*k1t,pendOmega+.5*hstep*k1w),k3t=pendOmega+.5*hstep*k2w,k3w=acc(pendTheta+.5*hstep*k2t,pendOmega+.5*hstep*k2w),k4t=pendOmega+hstep*k3w,k4w=acc(pendTheta+hstep*k3t,pendOmega+hstep*k3w);pendTheta+=hstep/6*(k1t+2*k2t+2*k3t+k4t);pendOmega+=hstep/6*(k1w+2*k2w+2*k3w+k4w);}
-          const v=pendOmega*p.l,hh=p.l*(1-Math.cos(pendTheta)),wd=.5*p.m*v*v,wt=p.m*p.g*hh;historyRef.current.push({wd,wt,w:wd+wt});
+          const hstep=step/4;for(let i=0;i<4;i++){const k1t=pendOmegaRef.current,k1w=acc(pendThetaRef.current,pendOmegaRef.current),k2t=pendOmegaRef.current+.5*hstep*k1w,k2w=acc(pendThetaRef.current+.5*hstep*k1t,pendOmegaRef.current+.5*hstep*k1w),k3t=pendOmegaRef.current+.5*hstep*k2w,k3w=acc(pendThetaRef.current+.5*hstep*k2t,pendOmegaRef.current+.5*hstep*k2w),k4t=pendOmegaRef.current+hstep*k3w,k4w=acc(pendThetaRef.current+hstep*k3t,pendOmegaRef.current+hstep*k3w);pendThetaRef.current+=hstep/6*(k1t+2*k2t+2*k3t+k4t);pendOmegaRef.current+=hstep/6*(k1w+2*k2w+2*k3w+k4w);}
+          const v=pendOmegaRef.current*p.l,hh=p.l*(1-Math.cos(pendThetaRef.current)),wd=.5*p.m*v*v,wt=p.m*p.g*hh;historyRef.current.push({wd,wt,w:wd+wt});
         }else{const p=s.tab==="spring"?s.spring:s.circle;historyRef.current.push(p.A*Math.cos(p.omega*timeRef.current+p.phi));}
         if(historyRef.current.length>240)historyRef.current.shift();
       }
@@ -147,7 +151,7 @@ export default function HarmonicMotionPage() {
     {label:"Chiều dài dây l",key:"l",min:.2,max:1.5,step:.05,unit:"m",value:pendulum.l,change:(v:number)=>setPendulumValue("l",v)},
     {label:"Khối lượng m",key:"m",min:.1,max:2,step:.05,unit:"kg",value:pendulum.m,change:(v:number)=>setPendulumValue("m",v)},
     {label:"Gia tốc trọng trường g",key:"g",min:1.5,max:20,step:.01,unit:"m/s²",value:pendulum.g,change:(v:number)=>setPendulumValue("g",v)},
-    {label:"Góc lệch ban đầu α₀",key:"alpha0",min:-60,max:60,step:1,unit:"độ",value:pendulum.alpha0,change:(v:number)=>{pendTheta=v*Math.PI/180;pendOmega=0;timeRef.current=0;historyRef.current=[];setPendulumValue("alpha0",v);}},
+    {label:"Góc lệch ban đầu α₀",key:"alpha0",min:-60,max:60,step:1,unit:"độ",value:pendulum.alpha0,change:(v:number)=>{pendThetaRef.current=v*Math.PI/180;pendOmegaRef.current=0;timeRef.current=0;historyRef.current=[];setPendulumValue("alpha0",v);}},
     {label:"Hệ số ma sát b",key:"b",min:0,max:.5,step:.01,unit:"N·s/m",value:pendulum.b,change:(v:number)=>setPendulumValue("b",v)}
   ]:[
     {label:"Biên độ A (Bán kính)",key:"A",min:1.5,max:10,step:.1,unit:"cm",value:circle.A,change:(v:number)=>setCircleValue("A",v)},
@@ -164,7 +168,7 @@ export default function HarmonicMotionPage() {
     if(!dragRef.current)return;
     const rect=e.currentTarget.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
     if(tab==="spring"){const px=Math.min(20,Math.max(10,(rect.width*.34)/14)),value=clamp((x-rect.width*.56)/px,-14,14);setSpring(p=>({...p,A:Math.max(1,Math.abs(value)),phi:value>=0?0:Math.PI}));timeRef.current=0;historyRef.current=[];}
-    if(tab==="pendulum"){const dx=x-rect.width*.5,dy=Math.max(20,y-34),angle=clamp(Math.atan2(dx,dy),-Math.PI/3,Math.PI/3),ppm=Math.min(190,Math.max(95,(rect.height-70)/1.5));pendTheta=angle;pendOmega=0;setPendulum(p=>({...p,theta:angle,alpha0:Math.round(angle*180/Math.PI),l:clamp(Math.hypot(dx,dy)/ppm,.2,1.5)}));timeRef.current=0;historyRef.current=[];}
+    if(tab==="pendulum"){const dx=x-rect.width*.5,dy=Math.max(20,y-34),angle=clamp(Math.atan2(dx,dy),-Math.PI/3,Math.PI/3),ppm=Math.min(190,Math.max(95,(rect.height-70)/1.5));pendThetaRef.current=angle;pendOmegaRef.current=0;setPendulum(p=>({...p,theta:angle,alpha0:Math.round(angle*180/Math.PI),l:clamp(Math.hypot(dx,dy)/ppm,.2,1.5)}));timeRef.current=0;historyRef.current=[];}
     if(tab==="circle"){const cx=rect.width*.28,cy=rect.height*.5,scale=Math.min(rect.height*.38,rect.width*.21)/10,dx=x-cx,dy=cy-y;setCircle(p=>({...p,A:clamp(Math.hypot(dx,dy)/scale,1.5,10),phi:Math.atan2(dy,dx)}));timeRef.current=0;historyRef.current=[];}
   };
 
@@ -175,7 +179,7 @@ export default function HarmonicMotionPage() {
         <div className="hidden h-5 w-px bg-[#e4e4e7] md:block"/><h1 className="hidden truncate text-sm font-semibold md:block">Mô phỏng Dao động Điều hòa</h1>
       </div>
       <nav className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border border-[#e4e4e7] bg-[#f4f4f5] p-1" aria-label="Chọn mô hình">
-        {([["spring","Con lắc lò xo"],["pendulum","Con lắc đơn"],["circle","Vòng tròn lượng giác"]] as [Tab,string][]).map(([id,label])=><button key={id} onClick={()=>{setTab(id);timeRef.current=0;setTime(0);historyRef.current=[];if(id==="pendulum"){pendTheta=pendulum.alpha0*Math.PI/180;pendOmega=0;}}} className={`whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all sm:px-3.5 ${tab===id?"border-[#e4e4e7] bg-white text-[#09090b] shadow-sm":"border-transparent text-zinc-500 hover:text-[#09090b]"}`}>{label}</button>)}
+        {([["spring","Con lắc lò xo"],["pendulum","Con lắc đơn"],["circle","Vòng tròn lượng giác"]] as [Tab,string][]).map(([id,label])=><button key={id} onClick={()=>{setTab(id);timeRef.current=0;setTime(0);historyRef.current=[];if(id==="pendulum"){pendThetaRef.current=pendulum.alpha0*Math.PI/180;pendOmegaRef.current=0;}}} className={`whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all sm:px-3.5 ${tab===id?"border-[#e4e4e7] bg-white text-[#09090b] shadow-sm":"border-transparent text-zinc-500 hover:text-[#09090b]"}`}>{label}</button>)}
       </nav>
       <button onClick={()=>reset(true)} className="hidden shrink-0 items-center gap-1.5 rounded-md bg-[#09090b] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-800 lg:flex">↻ <span>Khởi tạo lại</span></button>
     </header>
@@ -185,7 +189,7 @@ export default function HarmonicMotionPage() {
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2"><div><h2 className="text-sm font-semibold">{title}</h2><p className="mt-0.5 text-xs text-zinc-500">{subtitle}</p></div><div className="flex items-center gap-2 rounded-md border border-[#e4e4e7] bg-white px-2.5 py-1 font-mono text-[11px] text-zinc-600"><span className={`h-2 w-2 rounded-full ${running?"animate-pulse bg-[#0d9488]":"bg-zinc-400"}`}/><span>{running?"Đang chạy":"Tạm dừng"}</span><span className="text-zinc-300">|</span>t = <b className="text-[#09090b]">{time.toFixed(2)}</b> s</div></div>
           <div className="relative min-h-[240px] flex-[1.25] overflow-hidden rounded-xl border border-[#e4e4e7] bg-white shadow-sm"><canvas ref={simRef} className="h-full w-full cursor-grab touch-none active:cursor-grabbing" onPointerDown={onPointer} onPointerMove={onPointer} onPointerUp={onPointer} onPointerCancel={onPointer}/>{dragging&&<div className="pointer-events-none absolute left-3 top-3 rounded-md bg-[#09090b]/90 px-2.5 py-1 font-mono text-[11px] text-white">Đang kéo thả...</div>}</div>
           <div className="relative min-h-[160px] flex-1 overflow-hidden rounded-xl border border-[#e4e4e7] bg-white shadow-sm"><div className="absolute left-3.5 right-3.5 top-2.5 z-10 flex items-center justify-between"><span className="rounded border border-[#e4e4e7] bg-white/90 px-2 py-0.5 text-xs font-medium text-zinc-700">{tab==="pendulum"?"Đồ thị biến thiên năng lượng theo thời gian":"Đồ thị li độ x(t) = A·cos(ωt + φ)"}</span><div className="hidden items-center gap-3 rounded border border-[#e4e4e7] bg-white/90 px-2 py-0.5 font-mono text-[11px] sm:flex">{tab==="pendulum"?<><span className="text-blue-600">● Wđ</span><span className="text-teal-700">● Wt</span><span>— W</span></>:<><span>● x(t)</span><span className="text-teal-700">● Vị trí hiện tại</span></>}</div></div><canvas ref={graphRef} className="h-full w-full"/></div>
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e4e4e7] bg-white px-3 py-2 shadow-sm"><div className="flex items-center gap-1.5"><button onClick={()=>setRunning(v=>!v)} className="flex items-center gap-1.5 rounded-md bg-[#09090b] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">{running?"Ⅱ  Tạm dừng":"▶  Tiếp tục"}</button><button onClick={()=>{timeRef.current=0;setTime(0);historyRef.current=[];if(tab==="pendulum"){pendTheta=pendulum.alpha0*Math.PI/180;pendOmega=0;}}} className="rounded-md border border-[#e4e4e7] bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#f4f4f5]">↻ Đặt lại t = 0</button></div><div className="flex items-center gap-1 rounded-md border border-[#e4e4e7] bg-[#f4f4f5] p-0.5"><span className="hidden px-2 text-[11px] text-zinc-500 sm:inline">Tốc độ</span>{[.5,1,2].map(v=><button key={v} onClick={()=>setSpeed(v)} className={`rounded px-2 py-1 font-mono text-[11px] ${speed===v?"border border-[#e4e4e7] bg-white text-[#09090b] shadow-sm":"text-zinc-600"}`}>{v}x</button>)}</div><div className="rounded-md border border-[#e4e4e7] bg-[#fafafa] px-2.5 py-1 font-mono text-xs text-zinc-600">t = <b className="text-[#09090b]">{time.toFixed(2)}</b> s</div></div>
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e4e4e7] bg-white px-3 py-2 shadow-sm"><div className="flex items-center gap-1.5"><button onClick={()=>setRunning(v=>!v)} className="flex items-center gap-1.5 rounded-md bg-[#09090b] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">{running?"Ⅱ  Tạm dừng":"▶  Tiếp tục"}</button><button onClick={()=>{timeRef.current=0;setTime(0);historyRef.current=[];if(tab==="pendulum"){pendThetaRef.current=pendulum.alpha0*Math.PI/180;pendOmegaRef.current=0;}}} className="rounded-md border border-[#e4e4e7] bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#f4f4f5]">↻ Đặt lại t = 0</button></div><div className="flex items-center gap-1 rounded-md border border-[#e4e4e7] bg-[#f4f4f5] p-0.5"><span className="hidden px-2 text-[11px] text-zinc-500 sm:inline">Tốc độ</span>{[.5,1,2].map(v=><button key={v} onClick={()=>setSpeed(v)} className={`rounded px-2 py-1 font-mono text-[11px] ${speed===v?"border border-[#e4e4e7] bg-white text-[#09090b] shadow-sm":"text-zinc-600"}`}>{v}x</button>)}</div><div className="rounded-md border border-[#e4e4e7] bg-[#fafafa] px-2.5 py-1 font-mono text-xs text-zinc-600">t = <b className="text-[#09090b]">{time.toFixed(2)}</b> s</div></div>
         </div>
       </section>
       <aside className="flex w-full shrink-0 flex-col overflow-y-auto border-t border-[#e4e4e7] bg-white lg:w-[330px] lg:border-l lg:border-t-0 xl:w-[350px]"><div className="space-y-5 p-4">
