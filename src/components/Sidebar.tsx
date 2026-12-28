@@ -130,7 +130,7 @@ export default function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
 
   return (
     <>
-      <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 self-start overflow-hidden border-r border-neutral-200 bg-neutral-50/50 lg:block">
+      <aside className="relative hidden h-full w-60 shrink-0 overflow-hidden border-r border-neutral-200 bg-neutral-50/50 lg:block">
         {navContent}
       </aside>
 
