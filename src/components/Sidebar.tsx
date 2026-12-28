@@ -18,7 +18,7 @@ const NAV_ITEMS = [
   { label: "Đại số", href: "/hang-dang-thuc", icon: "percent" as const },
   { label: "Bảng trắng", href: "/whiteboard", icon: "layers" as const },
   { label: "Dao động điều hòa", href: "/dao-dong-dieu-hoa", icon: "box" as const },
-  { label: "Đề thi HKI – Tin 10", href: "/de-thi-hk1-khoi-10", icon: "file-text" as const },
+  { label: "Đề thi HKI – Tin 10", href: "/de-thi-hk1-khoi-10", icon: "folder" as const },
   { label: "Tin học", href: "/tin-hoc", icon: "terminal" as const, disabled: true },
   { label: "Tài nguyên", href: "/tai-nguyen", icon: "folder" as const, disabled: true },
 ];
