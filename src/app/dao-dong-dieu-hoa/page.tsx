@@ -171,7 +171,17 @@ export default function HarmonicMotionPage() {
 
   const seekTo=(next:number)=>{
     const target=Math.max(0,Math.min(120,next));timeRef.current=target;setTime(target);setRunning(false);historyRef.current=[];
-    if(tab==="pendulum"){const p=pendulum;let th=p.alpha0*Math.PI/180,om=0,dt=1/480,steps=Math.ceil(target/dt);const acc=(a:number,v:number)=>-(p.g/p.l)*Math.sin(a)-(p.b/p.m)*v;for(let i=0;i<steps;i++){const h=Math.min(dt,target-i*dt),k1t=om,k1w=acc(th,om),k2t=om+h*k1w/2,k2w=acc(th+h*k1t/2,om+h*k1w/2),k3t=om+h*k2w/2,k3w=acc(th+h*k2t/2,om+h*k2w/2),k4t=om+h*k3w,k4w=acc(th+h*k3t,om+h*k3w);th+=h*(k1t+2*k2t+2*k3t+k4t)/6;om+=h*(k1w+2*k2w+2*k3w+k4w)/6;}pendThetaRef.current=th;pendOmegaRef.current=om;}
+    if(tab==="pendulum"){
+      const p=pendulum;let th=p.alpha0*Math.PI/180,om=0;const acc=(a:number,v:number)=>-(p.g/p.l)*Math.sin(a)-(p.b/p.m)*v;
+      const integrate=(h:number)=>{const k1t=om,k1w=acc(th,om),k2t=om+h*k1w/2,k2w=acc(th+h*k1t/2,om+h*k1w/2),k3t=om+h*k2w/2,k3w=acc(th+h*k2t/2,om+h*k2w/2),k4t=om+h*k3w,k4w=acc(th+h*k3t,om+h*k3w);th+=h*(k1t+2*k2t+2*k3t+k4t)/6;om+=h*(k1w+2*k2w+2*k3w+k4w)/6;};
+      const samples:Sample[]=[];let elapsed=0;const count=180,dt=target/Math.max(1,count-1);
+      for(let i=0;i<count;i++){const sampleTime=i*dt;while(elapsed+1e-9<sampleTime){const h=Math.min(1/480,sampleTime-elapsed);integrate(h);elapsed+=h;}const v=om*p.l,height=p.l*(1-Math.cos(th)),wd=.5*p.m*v*v,wt=p.m*p.g*height;samples.push({wd,wt,w:wd+wt});}
+      historyRef.current=samples;pendThetaRef.current=th;pendOmegaRef.current=om;
+    } else {
+      const p=tab==="spring"?spring:circle,period=2*Math.PI/p.omega,start=Math.max(0,target-2*period),samples:number[]=[];
+      for(let i=0;i<180;i++){const sampleTime=start+(target-start)*i/179,phase=p.omega*sampleTime+p.phi;samples.push(tab==="spring"||tab==="circle"?graphMode==="x"?p.A*Math.cos(phase):graphMode==="v"?-p.A*p.omega*Math.sin(phase):-p.A*p.omega*p.omega*Math.cos(phase):0);}
+      historyRef.current=samples;
+    }
   };
 
   const onPointer=(e:ReactPointerEvent<HTMLCanvasElement>)=>{
