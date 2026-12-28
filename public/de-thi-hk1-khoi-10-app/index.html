@@ -27,6 +27,13 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      min-height: 100%;
+      height: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
@@ -131,6 +138,9 @@
     /* VIEWS */
     .view { display: none; }
     .view.active { display: block; }
+    #viewLobby { height: auto; min-height: 0; overflow: visible; }
+    #viewLobby .lobby-wrap,
+    #viewLobby .card { height: auto; max-height: none; overflow: visible; }
 
     /* LOGIN / LOBBY CARD */
     .lobby-wrap {
