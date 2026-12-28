@@ -937,6 +937,7 @@
       if (!data.ok) {
         btn.disabled = false;
         btn.textContent = "BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)";
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         showLobbyAlert("error", data.error || "Không thể vào phòng thi.");
         return;
       }
@@ -957,6 +958,7 @@
     } catch (err) {
       btn.disabled = false;
       btn.textContent = "BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)";
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       showLobbyAlert("error", "Lỗi kết nối máy chủ: " + err.message);
     }
   }
