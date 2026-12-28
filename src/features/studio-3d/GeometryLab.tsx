@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
@@ -106,7 +106,6 @@ export default function GeometryLab(){
   const svgMove=(e:React.PointerEvent<SVGSVGElement>)=>{if(pointDragRef.current){const p=toSvgPoint(e),pid=pointDragRef.current.id;setModel(m=>({...m,points:m.points.map(v=>v.id===pid?{...v,x:snap?Math.round(p.x):p.x,y:snap?Math.round(p.y):p.y}:v)}));return;}if(panStart){const rect=svgRef.current!.getBoundingClientRect(),dx=(e.clientX-(panStart.x))*viewBox.w/rect.width,dy=(e.clientY-panStart.y)*viewBox.h/rect.height;setViewBox(v=>({...v,x:panStart.vx-dx,y:panStart.vy+dy}));return;}};
   const svgUp=()=>{if(pointDragRef.current){setHistory(h=>[...h,pointDragRef.current!.before].slice(-80));setFuture([]);pointDragRef.current=null;}setPanStart(null);};
   const zoom2D=(e:React.WheelEvent<SVGSVGElement>)=>{e.preventDefault();const factor=e.deltaY>0?1.12:.89;setViewBox(v=>{const w=v.w*factor,h=v.h*factor;return{x:v.x-(w-v.w)/2,y:v.y-(h-v.h)/2,w,h};});};
-  const coords=(p:Point)=>({x:p.x,y:-p.y});
   return <div className="flex h-[calc(100vh-3.5rem)] min-h-[620px] flex-col bg-[#09090b] text-zinc-100">
     <header className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-[#27272a] bg-[#09090b] px-4 py-2">
       <div className="flex items-center gap-2"><span className="text-sm font-semibold tracking-tight">GEOMETRY <span className="text-zinc-500">STUDIO</span></span><span className="h-4 w-px bg-zinc-700"/><div className="flex rounded-lg border border-zinc-800 p-0.5">{(["2D","3D"] as Mode[]).map(v=><button key={v} onClick={()=>{setMode(v);setSelected([]);}} className={`rounded-md px-4 py-1.5 text-xs font-semibold ${mode===v?"bg-zinc-100 text-zinc-950":"text-zinc-400 hover:text-white"}`}>{v}</button>)}</div></div>
