@@ -1637,15 +1637,15 @@
   }
 
   async function adminStartSession() {
-    if (!confirm("Bắt đầu đồng hồ chung 50 phút ngay bây giờ? Học sinh chỉ vào thi sau thao tác này.")) return;
+    if (!(await showBtxDialog({title:"MỞ CA THI",message:"Bắt đầu đồng hồ chung 50 phút ngay bây giờ? Học sinh chỉ vào thi sau thao tác này.",icon:"▶",confirmText:"BẮT ĐẦU CA",cancelText:"HỦY"}))) return;
     await runAdminAction("adminStartSession");
   }
   async function adminStopSession() {
-    if (!confirm("Kết thúc ca thi và khóa không cho học sinh vào/tiếp tục?")) return;
+    if (!(await showBtxDialog({title:"KẾT THÚC CA THI",message:"Kết thúc ca thi và khóa không cho học sinh vào hoặc tiếp tục làm bài?",icon:"!",confirmText:"KẾT THÚC CA",cancelText:"QUAY LẠI",danger:true}))) return;
     await runAdminAction("adminStopSession");
   }
   async function lockStudentAttempt(attemptId, locked) {
-    if (!confirm(locked ? "Mở khóa lượt thi này để học sinh tiếp tục?" : "Tạm khóa lượt thi này? Học sinh sẽ không thể đồng bộ/nộp bài.")) return;
+    if (!(await showBtxDialog({title:locked?"MỞ KHÓA LƯỢT THI":"TẠM KHÓA LƯỢT THI",message:locked?"Mở khóa lượt thi này để học sinh tiếp tục?":"Tạm khóa lượt thi này? Học sinh sẽ không thể đồng bộ hoặc nộp bài.",icon:"!",confirmText:locked?"MỞ KHÓA":"TẠM KHÓA",cancelText:"HỦY",danger:!locked}))) return;
     await runAdminAction(locked ? "adminUnlockAttempt" : "adminLockAttempt",{attemptId});
   }
 
@@ -1668,7 +1668,7 @@
   }
 
   async function deleteStudentAttempt(attemptId, lop, hoTen) {
-    if (!confirm(`Xóa lượt thi của học sinh ${hoTen} (${lop}) để em đó vào làm lại từ đầu?`)) return;
+    if (!(await showBtxDialog({title:"XÓA LƯỢT THI",message:`Xóa lượt thi của học sinh ${hoTen} (${lop}) để em đó vào làm lại từ đầu?`,icon:"!",confirmText:"XÓA LƯỢT THI",cancelText:"HỦY",danger:true}))) return;
     const res = await fetch(APPS_SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify({
