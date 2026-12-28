@@ -36,16 +36,17 @@ export default function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
   useEffect(() => {
     const savedScale = window.localStorage.getItem("dmn-font-scale") as FontScale | null;
     const savedMotion = window.localStorage.getItem("dmn-reduce-motion");
-    if (savedScale && FONT_SCALES.some((item) => item.value === savedScale)) {
-      setFontScale(savedScale);
-      document.documentElement.style.fontSize = FONT_SCALES.find((item) => item.value === savedScale)?.size ?? "16px";
-    }
-    if (savedMotion !== null) {
-      const enabled = savedMotion === "true";
-      setReduceMotion(enabled);
-      document.documentElement.classList.toggle("reduce-motion", enabled);
-    }
+    const frame = window.requestAnimationFrame(() => {
+      if (savedScale && FONT_SCALES.some((item) => item.value === savedScale)) setFontScale(savedScale);
+      if (savedMotion !== null) setReduceMotion(savedMotion === "true");
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.style.fontSize = FONT_SCALES.find((item) => item.value === fontScale)?.size ?? "16px";
+    document.documentElement.classList.toggle("reduce-motion", reduceMotion);
+  }, [fontScale, reduceMotion]);
 
   useEffect(() => {
     if (!settingsOpen) return;
@@ -59,13 +60,11 @@ export default function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
   const changeFontScale = (value: FontScale) => {
     setFontScale(value);
     window.localStorage.setItem("dmn-font-scale", value);
-    document.documentElement.style.fontSize = FONT_SCALES.find((item) => item.value === value)?.size ?? "16px";
   };
 
   const changeMotion = (enabled: boolean) => {
     setReduceMotion(enabled);
     window.localStorage.setItem("dmn-reduce-motion", String(enabled));
-    document.documentElement.classList.toggle("reduce-motion", enabled);
   };
 
   const navContent = (
