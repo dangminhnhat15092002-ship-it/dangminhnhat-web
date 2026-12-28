@@ -565,7 +565,7 @@
       <div class="student-pill" id="studentPill" style="display:none;">
         <span>Thí sinh: <b id="pillName">---</b> (<span id="pillClass">---</span>)</span>
       </div>
-      <button class="btn-header" onclick="toggleAdminView()">Quản trị GV</button>
+      
     </div>
   </header>
 
@@ -670,24 +670,13 @@
     </div>
   </div>
 
-  <!-- VIEW 3: KẾT QUẢ SAU KHI NỘP -->
+  <!-- VIEW 3: XÁC NHẬN NỘP BÀI - KHÔNG HIỂN THỊ ĐIỂM -->
   <div id="viewResult" class="view">
     <div class="lobby-wrap">
-      <div class="card" style="text-align:center;">
-        <div style="font-size:42px; margin-bottom:8px;">✅</div>
-        <h2 style="color:var(--green); margin-bottom:6px;">ĐÃ NỘP BÀI THÀNH CÔNG</h2>
-        <p style="font-size:13.5px; color:var(--muted); margin-bottom:18px;">
-          Kết quả trắc nghiệm và bài làm tự luận đã được lưu vào hệ thống.
-        </p>
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:16px; text-align:left; font-size:14px; margin-bottom:16px;">
-          <p><b>Học sinh:</b> <span id="resName"></span> (<span id="resClass"></span>)</p>
-          <p><b>Mã đề:</b> <span id="resCode"></span></p>
-          <p><b>Điểm Phần I (28 câu):</b> <span id="resP1"></span> / 7,00 điểm</p>
-          <p><b>Điểm Phần II (Đúng/Sai):</b> <span id="resP2"></span> / 2,00 điểm</p>
-          <p style="font-size:16px; color:var(--primary); margin-top:6px;"><b>Tổng điểm Trắc nghiệm:</b> <span id="resTN"></span> / 9,00 điểm</p>
-          <p style="font-size:12.5px; color:var(--muted); margin-top:4px;"><i>(Phần Tự luận 1,00 điểm sẽ được giáo viên chấm trực tiếp trên hệ thống)</i></p>
-          <p style="margin-top:8px;"><b>Số lần cảnh báo chuyển tab / thoát màn hình:</b> <span id="resViolations"></span></p>
-        </div>
+      <div class="card" style="text-align:center; padding:36px 24px;">
+        <div style="font-size:48px; margin-bottom:12px;">✓</div>
+        <h2 style="color:var(--green); margin-bottom:8px;">ĐÃ NỘP BÀI THÀNH CÔNG</h2>
+        <p style="font-size:14px; color:var(--muted);">Bài làm của em đã được ghi nhận. Em có thể kết thúc tại đây.</p>
       </div>
     </div>
   </div>
