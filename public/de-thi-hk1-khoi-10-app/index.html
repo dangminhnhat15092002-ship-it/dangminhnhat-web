@@ -896,7 +896,15 @@
       const data = await response.json();
       if (!data.ok) throw new Error(data.error || "Không đọc được trạng thái ca thi.");
       examSessionOpen = Boolean(data.isOpen);
-      if (data.classes) { classesData = data.classes; populateClasses(); }
+      if (data.classes && JSON.stringify(data.classes) !== JSON.stringify(classesData)) {
+        const previousClass = document.getElementById("selectClass").value;
+        classesData = data.classes;
+        populateClasses();
+        if (previousClass && classesData[previousClass]) {
+          document.getElementById("selectClass").value = previousClass;
+          onClassChange();
+        }
+      }
       updateStartButton();
       if (!examSessionOpen && !currentStudent) showLobbyAlert("info", "Phòng thi chưa mở. Em hãy chờ giáo viên bắt đầu ca thi.");
       else if (examSessionOpen && !currentStudent) showLobbyAlert("info", "Ca thi đã mở. Em có thể đăng nhập để bắt đầu làm bài.");
@@ -1071,6 +1079,10 @@
 
     examActive = true;
     setupAntiCheatListeners();
+    if (!document.fullscreenElement) {
+      document.getElementById("fullscreenLockOverlay").classList.add("active");
+      recordViolation("Không duy trì chế độ toàn màn hình khi vào bài");
+    }
     buildPalette();
     renderStep(currentStepIdx || 0);
     startCountdown();
