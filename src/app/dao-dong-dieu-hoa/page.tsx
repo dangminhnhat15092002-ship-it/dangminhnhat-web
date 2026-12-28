@@ -142,6 +142,7 @@ export default function HarmonicMotionPage() {
   const setSpringValue=(key:keyof Spring,value:number)=>setSpring(p=>({...p,[key]:value,...(key==="k"?{omega:Math.sqrt(value/p.m)}:{}),...(key==="m"?{omega:Math.sqrt(p.k/value)}:{}),...(key==="omega"?{k:Number((p.m*value*value).toFixed(2))}:{})}));
   const setPendulumValue=(key:keyof Pendulum,value:number)=>setPendulum(p=>({...p,[key]:value,...(key==="alpha0"?{theta:value*Math.PI/180,omega:0}:{})}));
   const setCircleValue=(key:keyof Circle,value:number)=>setCircle(p=>({...p,[key]:value}));
+  const changePendulumAngle=useCallback((value:number)=>{pendThetaRef.current=value*Math.PI/180;pendOmegaRef.current=0;timeRef.current=0;historyRef.current=[];setPendulum(p=>({...p,alpha0:value,theta:value*Math.PI/180,omega:0}));},[]);
   const controls=tab==="spring"?[
     {label:"Biên độ A",key:"A",min:1,max:14,step:.1,unit:"cm",value:spring.A,change:(v:number)=>setSpringValue("A",v)},
     {label:"Độ cứng lò xo k",key:"k",min:2,max:40,step:.5,unit:"N/m",value:spring.k,change:(v:number)=>setSpringValue("k",v)},
@@ -152,7 +153,7 @@ export default function HarmonicMotionPage() {
     {label:"Chiều dài dây l",key:"l",min:.2,max:1.5,step:.05,unit:"m",value:pendulum.l,change:(v:number)=>setPendulumValue("l",v)},
     {label:"Khối lượng m",key:"m",min:.1,max:2,step:.05,unit:"kg",value:pendulum.m,change:(v:number)=>setPendulumValue("m",v)},
     {label:"Gia tốc trọng trường g",key:"g",min:1.5,max:20,step:.01,unit:"m/s²",value:pendulum.g,change:(v:number)=>setPendulumValue("g",v)},
-    {label:"Góc lệch ban đầu α₀",key:"alpha0",min:-60,max:60,step:1,unit:"độ",value:pendulum.alpha0,change:(v:number)=>{pendThetaRef.current=v*Math.PI/180;pendOmegaRef.current=0;timeRef.current=0;historyRef.current=[];setPendulumValue("alpha0",v);}},
+    {label:"Góc lệch ban đầu α₀",key:"alpha0",min:-60,max:60,step:1,unit:"độ",value:pendulum.alpha0,change:changePendulumAngle},
     {label:"Hệ số ma sát b",key:"b",min:0,max:.5,step:.01,unit:"N·s/m",value:pendulum.b,change:(v:number)=>setPendulumValue("b",v)}
   ]:[
     {label:"Biên độ A (Bán kính)",key:"A",min:1.5,max:10,step:.1,unit:"cm",value:circle.A,change:(v:number)=>setCircleValue("A",v)},
