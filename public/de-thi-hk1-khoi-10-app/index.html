@@ -1260,7 +1260,7 @@
       return;
     }
     try {
-      await fetch(APPS_SCRIPT_URL, {
+      const response = await fetch(APPS_SCRIPT_URL, {
         method: "POST",
         body: JSON.stringify({
           action: "syncProgress",
@@ -1268,7 +1268,7 @@
           hoTen: currentStudent.name,
           clientToken: getClientToken(),
           attemptId: currentAttemptId,
-          currentQuestion: currentStepIdx + 1,
+          currentStep: currentStepIdx + 1,
           answeredCount: getAnsweredCount(),
           totalQuestions: allSteps.length || 31,
           mcq: answersMcq,
@@ -1277,9 +1277,37 @@
           violationLog: violationLog
         })
       });
+      const data = await response.json();
+      if (data.locked || data.forceStop || data.timeUp || data.alreadySubmitted) {
+        handleServerStop(data);
+        return;
+      }
+      if (!data.ok) throw new Error(data.error || "Máy chủ không xác nhận lưu bài.");
+      if (Number.isFinite(Number(data.remainingSec))) {
+        remainingSec = Math.min(remainingSec, Number(data.remainingSec));
+        updateTimerDisplay();
+      }
+      if (Number.isFinite(Number(data.violations))) violationCount = Number(data.violations);
       document.getElementById("saveStatusText").textContent = "Đã đồng bộ máy chủ ✓";
     } catch (e) {
       document.getElementById("saveStatusText").textContent = "Lưu tạm (Mất mạng)";
+    }
+  }
+
+  function handleServerStop(data) {
+    if (!examActive && document.getElementById("viewResult").classList.contains("active")) return;
+    examActive = false;
+    clearInterval(timerInterval);
+    clearTimeout(syncTimeout);
+    const msg = data.error || (data.locked ? "Bài thi đã bị khóa." : "Lượt thi đã kết thúc.");
+    alert(msg);
+    if (data.timeUp || data.alreadySubmitted || data.forceStop && !data.locked) {
+      showResultScreen(null, null, null);
+    } else {
+      document.getElementById("viewExam").classList.remove("active");
+      document.getElementById("viewLobby").classList.add("active");
+      document.getElementById("headerExamMeta").style.display = "none";
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     }
   }
 
@@ -1322,12 +1350,16 @@
         })
       });
       const data = await res.json();
-      if (data.ok) {
+      if (data.ok || data.alreadySubmitted) {
         showResultScreen(null, null, null);
+      } else if (data.locked || data.timeUp || data.forceStop) {
+        handleServerStop(data);
       } else {
+        examActive = true;
         alert("Lỗi khi nộp bài: " + data.error);
       }
     } catch (e) {
+      examActive = true;
       alert("Lỗi mạng khi nộp bài, vui lòng giữ nguyên màn hình và báo giáo viên!");
     }
   }
