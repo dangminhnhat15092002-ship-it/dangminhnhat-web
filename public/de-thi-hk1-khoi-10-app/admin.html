@@ -724,6 +724,21 @@
           </div>
         </div>
 
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:12px;color:var(--muted);font-weight:700;">ĐỒNG HỒ CA THI CHUNG</div>
+              <div id="adminSessionStatus" style="font-size:18px;font-weight:800;color:var(--primary);">Chưa bắt đầu</div>
+              <div style="font-size:12px;color:var(--muted);">Giáo viên: 50 phút • Mỗi học sinh: 45 phút tính từ lúc vào làm</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-primary" style="width:auto;padding:10px 16px;" onclick="adminStartSession()">▶ BẮT ĐẦU CA THI 50 PHÚT</button>
+              <button class="btn-nav" style="border-color:#dc2626;color:#dc2626;" onclick="adminStopSession()">Kết thúc / khóa ca</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;">Lưu ý: chỉ bấm bắt đầu khi học sinh đã sẵn sàng. Đồng hồ chung không khởi động lại khi tải lại trang.</div>
+        </div>
+
         <div class="card" style="overflow-x:auto;">
           <h3 style="font-size:15px; margin-bottom:10px;">Danh sách học sinh đã vào thi (Xóa lượt nhập sai / Chấm tự luận)</h3>
           <table class="data-table">
@@ -733,7 +748,8 @@
                 <th>Họ và tên</th>
                 <th>Mã đề</th>
                 <th>Trạng thái</th>
-                <th>Bắt đầu / Nộp</th>
+                <th>Tiến trình</th>
+                <th>Bắt đầu / Nộp / Hoạt động</th>
                 <th>Điểm TN (9đ)</th>
                 <th>Chấm TL (1đ)</th>
                 <th>Tổng</th>
@@ -785,6 +801,8 @@
   let maxViolations = 3;
   let examActive = false;
   let adminPassCache = "";
+  let currentAttemptId = "";
+  let adminRefreshTimer = null;
 
   function getClientToken() {
     let tk = localStorage.getItem("btx_client_token");
@@ -921,6 +939,7 @@
 
       currentStudent = { lop, ...stu };
       currentExam = data.exam;
+      currentAttemptId = data.attemptId || "";
       remainingSec = data.remainingSec;
       violationCount = data.violations || 0;
       answersMcq = data.savedMcq || {};
@@ -1114,6 +1133,7 @@
     document.getElementById("btnPrev").disabled = idx === 0;
     document.getElementById("btnNext").disabled = idx === allSteps.length - 1;
     updatePaletteUI();
+    if (examActive) scheduleSync();
   }
 
   function selectMcq(qNum, letter) {
@@ -1215,6 +1235,12 @@
     document.getElementById("statFlag").textContent = flaggedSteps.size;
   }
 
+  function getAnsweredCount() {
+    let n = 0;
+    allSteps.forEach((_, i) => { if (isStepAnswered(i)) n++; });
+    return n;
+  }
+
   // ĐỒNG BỘ LÊN GOOGLE SHEETS
   function scheduleSync() {
     document.getElementById("saveStatusText").textContent = "Đang lưu nháp...";
@@ -1235,6 +1261,10 @@
           lop: currentStudent.lop,
           hoTen: currentStudent.name,
           clientToken: getClientToken(),
+          attemptId: currentAttemptId,
+          currentQuestion: currentStepIdx + 1,
+          answeredCount: getAnsweredCount(),
+          totalQuestions: allSteps.length || 31,
           mcq: answersMcq,
           tf: answersTf,
           essay: answerEssay,
@@ -1279,6 +1309,7 @@
           lop: currentStudent.lop,
           hoTen: currentStudent.name,
           clientToken: getClientToken(),
+          attemptId: currentAttemptId,
           mcq: answersMcq,
           tf: answersTf,
           essay: answerEssay
@@ -1286,7 +1317,7 @@
       });
       const data = await res.json();
       if (data.ok) {
-        showResultScreen(data.p1Score, data.p2Score, data.tnScore);
+        showResultScreen(null, null, null);
       } else {
         alert("Lỗi khi nộp bài: " + data.error);
       }
@@ -1341,7 +1372,37 @@
     adminPassCache = pass;
     document.getElementById("adminLoginBox").style.display = "none";
     document.getElementById("adminDashboard").style.display = "block";
-    renderAdminData(data.config, data.attempts);
+    renderAdminData(data.config, data.attempts, data.clock);
+    if (!adminRefreshTimer) adminRefreshTimer = setInterval(refreshAdminSnapshot, 10000);
+  }
+
+  async function refreshAdminSnapshot() {
+    if (!adminPassCache) return;
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {method:"POST",body:JSON.stringify({action:"adminAuth",adminPass:adminPassCache})});
+      const data = await res.json();
+      if (data.ok) renderAdminData(data.config,data.attempts,data.clock);
+    } catch(e) { /* Giữ dữ liệu gần nhất khi mạng chập chờn. */ }
+  }
+
+  async function runAdminAction(action, extra={}) {
+    const res = await fetch(APPS_SCRIPT_URL,{method:"POST",body:JSON.stringify({action,adminPass:adminPassCache,...extra})});
+    const data = await res.json();
+    if (!data.ok) { alert(data.error || "Không thực hiện được thao tác."); return; }
+    renderAdminData(data.config,data.attempts,data.clock);
+  }
+
+  async function adminStartSession() {
+    if (!confirm("Bắt đầu đồng hồ chung 50 phút ngay bây giờ? Học sinh chỉ vào thi sau thao tác này.")) return;
+    await runAdminAction("adminStartSession");
+  }
+  async function adminStopSession() {
+    if (!confirm("Kết thúc ca thi và khóa không cho học sinh vào/tiếp tục?")) return;
+    await runAdminAction("adminStopSession");
+  }
+  async function lockStudentAttempt(attemptId, locked) {
+    if (!confirm(locked ? "Mở khóa lượt thi này để học sinh tiếp tục?" : "Tạm khóa lượt thi này? Học sinh sẽ không thể đồng bộ/nộp bài.")) return;
+    await runAdminAction(locked ? "adminUnlockAttempt" : "adminLockAttempt",{attemptId});
   }
 
   async function saveAdminConfig() {
@@ -1358,26 +1419,27 @@
     const data = await res.json();
     if (data.ok) {
       alert("Đã cập nhật cấu hình ca thi!");
-      renderAdminData(data.config, data.attempts);
+      renderAdminData(data.config, data.attempts, data.clock);
     }
   }
 
-  async function deleteStudentAttempt(lop, hoTen) {
+  async function deleteStudentAttempt(attemptId, lop, hoTen) {
     if (!confirm(`Xóa lượt thi của học sinh ${hoTen} (${lop}) để em đó vào làm lại từ đầu?`)) return;
     const res = await fetch(APPS_SCRIPT_URL, {
       method: "POST",
       body: JSON.stringify({
         action: "adminDeleteAttempt",
         adminPass: adminPassCache,
+        attemptId: attemptId,
         lop: lop,
         hoTen: hoTen
       })
     });
     const data = await res.json();
-    if (data.ok) renderAdminData(data.config, data.attempts);
+    if (data.ok) renderAdminData(data.config, data.attempts, data.clock);
   }
 
-  async function gradeEssayPrompt(lop, hoTen, currentScore) {
+  async function gradeEssayPrompt(attemptId, lop, hoTen, currentScore) {
     const val = prompt(`Nhập điểm Tự luận (0 đến 1.0) cho học sinh ${hoTen}:`, currentScore || "0.75");
     if (val === null) return;
     const num = parseFloat(val.replace(",", "."));
@@ -1390,45 +1452,64 @@
       body: JSON.stringify({
         action: "adminGradeEssay",
         adminPass: adminPassCache,
+        attemptId: attemptId,
         lop: lop,
         hoTen: hoTen,
         diemTL: num
       })
     });
     const data = await res.json();
-    if (data.ok) renderAdminData(data.config, data.attempts);
+    if (data.ok) renderAdminData(data.config, data.attempts, data.clock);
   }
 
-  function renderAdminData(cfg, attempts) {
-    document.getElementById("cfgStatus").value = String(cfg.Trang_Thai_Mo || "MO").toUpperCase();
+  function renderAdminData(cfg, attempts, clock) {
+    document.getElementById("cfgStatus").value = String(cfg.Trang_Thai_Mo || "KHOA").toUpperCase();
     document.getElementById("cfgPass").value = cfg.Ma_Ca_Thi || "";
-    document.getElementById("cfgTime").value = cfg.Thoi_Gian_Phut || 45;
+    document.getElementById("cfgTime").value = cfg.Thoi_Gian_HS_Phut || cfg.Thoi_Gian_Phut || 45;
+
+    const st = document.getElementById("adminSessionStatus");
+    if (st) {
+      if (clock && clock.active) {
+        const sec = Math.max(0, Number(clock.remainingSec || 0));
+        st.textContent = "ĐANG DIỄN RA • CÒN " + String(Math.floor(sec/60)).padStart(2,"0") + ":" + String(sec%60).padStart(2,"0");
+        st.style.color = sec <= 300 ? "#dc2626" : "#15803d";
+      } else {
+        st.textContent = clock && clock.startedAt ? "CA ĐÃ DỪNG / HẾT GIỜ" : "CHƯA BẮT ĐẦU";
+        st.style.color = "#1a4480";
+      }
+    }
 
     const tbody = document.getElementById("adminTableBody");
     tbody.innerHTML = "";
-    attempts.forEach(a => {
+    (attempts || []).forEach(a => {
       const tr = document.createElement("tr");
-      const statusBadge = a.trangThai === "DA_NOP"
-        ? '<span class="badge badge-ok">Đã nộp</span>'
-        : '<span class="badge badge-warn">Đang làm</span>';
-      const vioBadge = a.viPham > 0
-        ? `<span class="badge badge-danger" title="${escapeHtml(a.nhatKy)}">${a.viPham} lần</span>`
-        : '<span class="badge badge-ok">0</span>';
-
+      const isSubmitted = a.trangThai === "DA_NOP";
+      const isLocked = a.locked || a.trangThai === "BI_KHOA";
+      const statusText = isSubmitted ? "Đã nộp" : a.trangThai === "HET_GIO" ? "Hết giờ" : isLocked ? "Đã khóa" : a.online ? "Đang hoạt động" : "Đã vào / mất kết nối";
+      const statusClass = isSubmitted ? "badge-ok" : (isLocked || a.trangThai === "HET_GIO" ? "badge-danger" : a.online ? "badge-ok" : "badge-warn");
+      const statusBadge = '<span class="badge '+statusClass+'">'+statusText+'</span>';
+      const vioBadge = a.viPham > 0 ? '<span class="badge badge-danger" title="'+escapeHtml(a.nhatKy)+'">'+a.viPham+' lần</span>' : '<span class="badge badge-ok">0</span>';
+      const progress = Math.min(Number(a.answeredCount||0),Number(a.totalQuestions||31)) + " / " + (a.totalQuestions||31) + " câu";
+      const activity = "Vào: "+(a.batDau||"-")+"<br>Gần nhất: "+(a.lastSeen||"-")+"<br>Nộp: "+(a.nopBai||"-")+"<br>Đang xem: "+(a.currentQuestion||"-");
+      const aid = JSON.stringify(String(a.attemptId||""));
+      const lop = JSON.stringify(String(a.lop||""));
+      const ten = JSON.stringify(String(a.hoTen||""));
       tr.innerHTML = `
         <td><b>${escapeHtml(a.lop)}</b></td>
-        <td>${escapeHtml(a.hoTen)}</td>
+        <td>${escapeHtml(a.hoTen)}<div style="font-size:11px;color:var(--muted)">${escapeHtml(a.maHS||"")}</div></td>
         <td>${escapeHtml(a.maDe)}</td>
-        <td>${statusBadge}</td>
-        <td style="font-size:11.5px;">Vào: ${a.batDau}<br>Nộp: ${a.nopBai || '-'}</td>
-        <td><b>${a.diemTN}</b></td>
-        <td><b>${a.diemTL !== "" ? a.diemTL : "-"}</b></td>
-        <td style="color:var(--primary); font-weight:700;">${a.tongDiem !== "" ? a.tongDiem : a.diemTN}</td>
+        <td>${statusBadge}<div style="font-size:11px;color:var(--muted);margin-top:4px">${a.online ? "Có tín hiệu gần đây" : "Không có tín hiệu ≤35 giây"}</div></td>
+        <td><b>${progress}</b><div style="font-size:11px;color:var(--muted)">Đang ở câu ${a.currentQuestion||"-"}</div></td>
+        <td style="font-size:11.5px">${activity}</td>
+        <td><b>${a.diemTN===""?"-":a.diemTN}</b></td>
+        <td><b>${a.diemTL!==""?a.diemTL:"-"}</b></td>
+        <td style="color:var(--primary);font-weight:700">${a.tongDiem!==""?a.tongDiem:(a.diemTN===""?"-":a.diemTN)}</td>
         <td>${vioBadge}</td>
         <td>
-          <button class="btn-nav" style="padding:4px 8px; font-size:11.5px;" onclick="alert(${JSON.stringify(a.baiTL || '(Chưa viết tự luận)')})">Xem TL</button>
-          <button class="btn-nav" style="padding:4px 8px; font-size:11.5px;" onclick="gradeEssayPrompt('${a.lop}', '${a.hoTen}', '${a.diemTL}')">Chấm TL</button>
-          <button class="btn-nav" style="padding:4px 8px; font-size:11.5px; color:#dc2626;" onclick="deleteStudentAttempt('${a.lop}', '${a.hoTen}')">Xóa lượt</button>
+          <button class="btn-nav" style="padding:4px 8px;font-size:11.5px" onclick="alert(${JSON.stringify(a.baiTL||"(Chưa viết tự luận)")})">Xem TL</button>
+          <button class="btn-nav" style="padding:4px 8px;font-size:11.5px" onclick="gradeEssayPrompt(${aid},${lop},${ten},${JSON.stringify(String(a.diemTL||""))})">Chấm TL</button>
+          <button class="btn-nav" style="padding:4px 8px;font-size:11.5px" onclick="lockStudentAttempt(${aid},${!isLocked})">${isLocked?"Mở khóa":"Khóa"}</button>
+          <button class="btn-nav" style="padding:4px 8px;font-size:11.5px;color:#dc2626" onclick="deleteStudentAttempt(${aid},${lop},${ten})">Xóa lượt</button>
         </td>
       `;
       tbody.appendChild(tr);
