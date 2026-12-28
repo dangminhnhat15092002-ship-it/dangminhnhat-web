@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTX ONLINE – Hệ thống Kiểm tra Trực tuyến Tin học 10</title>
+  <style>
+    :root {
+      --primary: #1a4480;
+      --primary-dark: #112e58;
+      --primary-light: #e8f0fe;
+      --blue-btn: #1d63dc;
+      --blue-btn-hover: #154eb3;
+      --teal: #0e7490;
+      --amber-bg: #fef9c3;
+      --amber-border: #facc15;
+      --amber-text: #854d0e;
+      --green: #15803d;
+      --green-hover: #166534;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: 0.3px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: #fff;
+      color: var(--primary);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+    }
+    .exam-meta {
+      flex: 1;
+      margin-left: 16px;
+    }
+    .exam-meta h1 {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .exam-meta .timer-line {
+      font-size: 13px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .timer-badge {
+      background: rgba(255,255,255,0.14);
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      color: #fde047;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    .timer-badge.danger {
+      background: #dc2626;
+      color: #fff;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
+
+    .student-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.1);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    .btn-header {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-header:hover { background: rgba(255,255,255,0.28); }
+
+    /* VIEWS */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* LOGIN / LOBBY CARD */
+    .lobby-wrap {
+      max-width: 540px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    .lobby-title {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .lobby-title h2 {
+      font-size: 20px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .lobby-title p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--blue-btn);
+      box-shadow: 0 0 0 3px rgba(29, 99, 220, 0.14);
+    }
+    .rules-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #475569;
+      margin: 16px 0;
+    }
+    .rules-box ul { padding-left: 18px; }
+    .rules-box li { margin-bottom: 4px; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: var(--blue-btn);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--blue-btn-hover); }
+    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert.error { display: block; background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; }
+    .alert.info { display: block; background: var(--primary-light); color: var(--primary); border: 1px solid #bfdbfe; }
+
+    /* EXAM LAYOUT (Matches BTX Online Screenshot) */
+    .exam-container {
+      max-width: 1320px;
+      margin: 18px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .exam-container { grid-template-columns: 1fr; }
+    }
+
+    .section-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .question-box {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 15.5px;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+    .question-box strong.q-label {
+      color: var(--primary);
+    }
+
+    /* MCQ OPTIONS */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.12s;
+      font-size: 15px;
+    }
+    .option-item:hover { border-color: var(--blue-btn); background: #f8fafc; }
+    .option-item.selected {
+      border-color: var(--blue-btn);
+      background: #eff6ff;
+      font-weight: 600;
+    }
+    .option-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      margin-top: 3px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .option-item.selected .option-radio {
+      border-color: var(--blue-btn);
+    }
+    .option-item.selected .option-radio::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue-btn);
+    }
+
+    /* TRUE / FALSE TABLE */
+    .tf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: 14.5px;
+    }
+    .tf-table th, .tf-table td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    .tf-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+    }
+    .tf-choice {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+    .tf-btn {
+      padding: 5px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tf-btn.active-d { background: #1d63dc; color: #fff; border-color: #1d63dc; }
+    .tf-btn.active-s { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    /* ESSAY */
+    .essay-area {
+      width: 100%;
+      min-height: 220px;
+      padding: 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      line-height: 1.6;
+      resize: vertical;
+      margin-bottom: 14px;
+    }
+    .essay-area:focus {
+      outline: none;
+      border-color: var(--blue-btn);
+    }
+
+    /* ACTION CONTROLS UNDER QUESTION */
+    .q-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 16px;
+    }
+    .btn-flag {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-flag.flagged {
+      background: #facc15;
+      color: #422006;
+    }
+    .btn-clear {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-clear:hover { background: #e2e8f0; }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-nav {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 8px 16px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-nav:hover:not(:disabled) { background: #f8fafc; border-color: #94a3b8; }
+    .btn-nav:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* RIGHT SIDEBAR: QUESTION PALETTE */
+    .palette-card {
+      position: sticky;
+      top: 74px;
+    }
+    .palette-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .palette-header h3 {
+      font-size: 15px;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .palette-stats {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .palette-stats b { color: var(--text); }
+
+    .part-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 6px;
+      text-transform: uppercase;
+    }
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .q-num-btn {
+      height: 38px;
+      border-radius: 7px;
+      border: 1.5px dashed #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.1s;
+    }
+    .q-num-btn.answered {
+      background: var(--blue-btn);
+      border: 1.5px solid var(--blue-btn);
+      color: #fff;
+    }
+    .q-num-btn.flagged {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-border);
+      color: var(--amber-text);
+    }
+    .q-num-btn.flagged::after {
+      content: "★";
+      position: absolute;
+      top: 1px;
+      right: 3px;
+      font-size: 9px;
+      color: #d97706;
+    }
+    .q-num-btn.current {
+      outline: 2.5px solid #0f172a;
+      outline-offset: 1px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 14px 0;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .btn-submit-exam {
+      width: 100%;
+      padding: 12px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-submit-exam:hover { background: var(--green-hover); }
+
+    /* WARNING OVERLAY */
+    .violation-banner {
+      background: #dc2626;
+      color: #fff;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* ADMIN PANEL */
+    .admin-wrap {
+      max-width: 1240px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #fff;
+    }
+    table.data-table th, table.data-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      text-align: left;
+    }
+    table.data-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fef9c3; color: #854d0e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">BTX</div>
+      <span>BTX ONLINE</span>
+    </div>
+    <div class="exam-meta" id="headerExamMeta" style="display:none;">
+      <h1 id="headerExamTitle">KIỂM TRA HỌC KÌ I – MÔN: TIN HỌC 10</h1>
+      <div class="timer-line">
+        <span>Thời gian còn lại: <span class="timer-badge" id="timerDisplay">45:00</span></span>
+        <span id="violationCounterHeader">Cảnh báo chuyển tab: <b>0</b></span>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <div class="student-pill" id="studentPill" style="display:none;">
+        <span>Thí sinh: <b id="pillName">---</b> (<span id="pillClass">---</span>)</span>
+      </div>
+      <button class="btn-header" onclick="toggleAdminView()">Quản trị GV</button>
+    </div>
+  </header>
+
+  <div class="violation-banner" id="violationBanner"></div>
+
+  <!-- VIEW 1: ĐĂNG NHẬP PHÒNG THI -->
+  <div id="viewLobby" class="view active">
+    <div class="lobby-wrap">
+      <div class="card">
+        <div class="lobby-title">
+          <h2>PHÒNG THI TRỰC TUYẾN TIN HỌC 10</h2>
+          <p>Trường TH – THCS – THPT Bùi Thị Xuân • Thời gian: 45 phút</p>
+        </div>
+
+        <div id="lobbyAlert" class="alert"></div>
+
+        <div class="form-group">
+          <label>1. Chọn Lớp</label>
+          <select id="selectClass" class="form-control" onchange="onClassChange()">
+            <option value="">-- Đang tải danh sách lớp... --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>2. Chọn Họ và tên học sinh</label>
+          <select id="selectStudent" class="form-control">
+            <option value="">-- Chọn lớp trước --</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>3. Nhập Mã ca thi (Giáo viên đọc tại lớp)</label>
+          <input type="text" id="inputExamPass" class="form-control" placeholder="Ví dụ: TIN10HK1" autocomplete="off" />
+        </div>
+
+        <div class="rules-box">
+          <strong>Quy chế phòng thi trực tuyến:</strong>
+          <ul>
+            <li>Hệ thống tự động cấp mã đề riêng theo danh sách lớp (2 bạn ngồi cạnh không trùng đề).</li>
+            <li>Bắt buộc bật <b>Toàn màn hình</b>. Mọi hành vi chuyển tab, mở ứng dụng khác hoặc thoát toàn màn hình đều bị ghi nhận báo cáo giáo viên.</li>
+            <li>Mỗi học sinh chỉ được làm bài <b>01 lần duy nhất</b> và không thể mở đồng thời trên 2 thiết bị.</li>
+            <li>Nếu rớt mạng hoặc tắt nhầm trình duyệt, mở lại đúng máy này và đăng nhập lại để làm tiếp phần thời gian còn lại.</li>
+          </ul>
+        </div>
+
+        <button id="btnStartExam" class="btn-primary" onclick="startExam()">BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: MÀN HÌNH LÀM BÀI THI -->
+  <div id="viewExam" class="view">
+    <div class="exam-container">
+      <!-- CỘT TRÁI: NỘI DUNG CÂU HỎI -->
+      <div class="card">
+        <div class="section-badge" id="sectionBadge">PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN</div>
+        <div class="question-box" id="questionBox"></div>
+        <div id="answerArea"></div>
+
+        <div class="q-tools">
+          <button id="btnFlag" class="btn-flag" onclick="toggleFlag()">★ Đánh dấu xem lại</button>
+          <button id="btnClear" class="btn-clear" onclick="clearCurrentAnswer()">↺ Hủy chọn câu hỏi</button>
+        </div>
+
+        <div class="nav-footer">
+          <button id="btnPrev" class="btn-nav" onclick="goStep(-1)">← Câu trước</button>
+          <span style="font-size:13px; color:var(--muted);" id="saveStatusText">Đã lưu tự động</span>
+          <button id="btnNext" class="btn-nav" onclick="goStep(1)">Câu tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- CỘT PHẢI: BẢNG TIẾN ĐỘ LÀM BÀI -->
+      <div class="card palette-card">
+        <div class="palette-header">
+          <h3>BẢNG TIẾN ĐỘ LÀM BÀI</h3>
+          <div class="palette-stats">
+            Đã làm: <b id="statDone">0 / 31</b> &nbsp;|&nbsp; Chưa làm: <b id="statLeft">31</b> &nbsp;|&nbsp; Xem lại: <b id="statFlag">0</b>
+          </div>
+        </div>
+
+        <div class="part-label">Phần I – Trắc nghiệm (28 câu)</div>
+        <div class="q-grid" id="gridP1"></div>
+
+        <div class="part-label">Phần II – Đúng / Sai (2 câu)</div>
+        <div class="q-grid" id="gridP2"></div>
+
+        <div class="part-label">Phần B – Tự luận (1 câu)</div>
+        <div class="q-grid" id="gridP3"></div>
+
+        <div class="legend">
+          <span><i class="dot" style="background:var(--blue-btn)"></i> Đã chọn</span>
+          <span><i class="dot" style="border:1.5px dashed #94a3b8"></i> Chưa chọn</span>
+          <span><i class="dot" style="background:#facc15"></i> Xem lại</span>
+          <span><i class="dot" style="border:2px solid #0f172a"></i> Đang xem</span>
+        </div>
+
+        <button class="btn-submit-exam" onclick="confirmSubmit()">NỘP BÀI (FINISH EXAM)</button>
+        <div style="text-align:center; font-size:11.5px; color:var(--muted); margin-top:6px;">
+          Kiểm tra kỹ toàn bộ trắc nghiệm và tự luận trước khi nộp
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: KẾT QUẢ SAU KHI NỘP -->
+  <div id="viewResult" class="view">
+    <div class="lobby-wrap">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:42px; margin-bottom:8px;">✅</div>
+        <h2 style="color:var(--green); margin-bottom:6px;">ĐÃ NỘP BÀI THÀNH CÔNG</h2>
+        <p style="font-size:13.5px; color:var(--muted); margin-bottom:18px;">
+          Kết quả trắc nghiệm và bài làm tự luận đã được lưu vào hệ thống.
+        </p>
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:16px; text-align:left; font-size:14px; margin-bottom:16px;">
+          <p><b>Học sinh:</b> <span id="resName"></span> (<span id="resClass"></span>)</p>
+          <p><b>Mã đề:</b> <span id="resCode"></span></p>
+          <p><b>Điểm Phần I (28 câu):</b> <span id="resP1"></span> / 7,00 điểm</p>
+          <p><b>Điểm Phần II (Đúng/Sai):</b> <span id="resP2"></span> / 2,00 điểm</p>
+          <p style="font-size:16px; color:var(--primary); margin-top:6px;"><b>Tổng điểm Trắc nghiệm:</b> <span id="resTN"></span> / 9,00 điểm</p>
+          <p style="font-size:12.5px; color:var(--muted); margin-top:4px;"><i>(Phần Tự luận 1,00 điểm sẽ được giáo viên chấm trực tiếp trên hệ thống)</i></p>
+          <p style="margin-top:8px;"><b>Số lần cảnh báo chuyển tab / thoát màn hình:</b> <span id="resViolations"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 4: QUẢN TRỊ GIÁO VIÊN -->
+  <div id="viewAdmin" class="view">
+    <div class="admin-wrap">
+      <div class="card" id="adminLoginBox" style="max-width:420px; margin:20px auto;">
+        <h3 style="margin-bottom:12px; color:var(--primary);">Đăng nhập Quản trị Giáo viên</h3>
+        <div class="form-group">
+          <label>Mật khẩu quản trị</label>
+          <input type="password" id="inputAdminPass" class="form-control" placeholder="Mặc định: btx2026" />
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-primary" onclick="loadAdminDashboard()">Đăng nhập</button>
+          <button class="btn-nav" onclick="closeAdminView()">Quay lại</button>
+        </div>
+      </div>
+
+      <div id="adminDashboard" style="display:none;">
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h2 style="color:var(--primary); font-size:18px;">BẢNG ĐIỀU KHIỂN PHÒNG THI & CHẤM BÀI</h2>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-nav" onclick="loadAdminDashboard()">↻ Làm mới dữ liệu</button>
+              <button class="btn-nav" onclick="closeAdminView()">Đóng Quản trị</button>
+            </div>
+          </div>
+
+          <div class="admin-grid">
+            <div>
+              <label style="font-size:12px; font-weight:700;">Trạng thái phòng thi</label>
+              <select id="cfgStatus" class="form-control">
+                <option value="MO">MỞ PHÒNG THI (Cho phép vào làm)</option>
+                <option value="KHOA">KHÓA PHÒNG THI (Chặn vào mới)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:700;">Mã ca thi</label>
+              <input type="text" id="cfgPass" class="form-control" />
+            </div>
+            <div>
+              <label style="font-size:12px; font-weight:700;">Thời gian làm bài (phút)</label>
+              <input type="number" id="cfgTime" class="form-control" value="45" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn-primary" onclick="saveAdminConfig()">Lưu cấu hình ca thi</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="overflow-x:auto;">
+          <h3 style="font-size:15px; margin-bottom:10px;">Danh sách học sinh đã vào thi (Xóa lượt nhập sai / Chấm tự luận)</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Lớp</th>
+                <th>Họ và tên</th>
+                <th>Mã đề</th>
+                <th>Trạng thái</th>
+                <th>Bắt đầu / Nộp</th>
+                <th>Điểm TN (9đ)</th>
+                <th>Chấm TL (1đ)</th>
+                <th>Tổng</th>
+                <th>Vi phạm Tab</th>
+                <th>Bài Tự luận & Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // =========================================================================
+  // CẤU HÌNH ĐƯỜNG LINK GOOGLE APPS SCRIPT WEB APP CỦA BẠN TẠI ĐÂY:
+  // =========================================================================
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyHbsKRVmnsSOo_emctwI9eED9k4gGaJhTQrGT4waa6B6Ex4sSqyoQst6rPpxYi_4eN/exec"; // <-- Dán URL Web App sau khi Deploy Apps Script vào đây!
+
+  // Dữ liệu dự phòng (Chạy thử ngay khi chưa dán URL Apps Script)
+  const FALLBACK_CLASSES = {
+    "10A17": [
+      { id: "2602947149", name: "Nguyễn Trần Ngọc Anh", idx: 1, examCode: "TIN10-101" },
+      { id: "2602946829", name: "Dư Hoàng Thiên Ân", idx: 2, examCode: "TIN10-102" },
+      { id: "2602946669", name: "Lê Y Bình", idx: 3, examCode: "TIN10-103" },
+      { id: "2602946309", name: "Lưu Nguyễn Tấn Dũng", idx: 4, examCode: "TIN10-104" },
+      { id: "2602946429", name: "Nguyễn Tiến Dũng", idx: 5, examCode: "TIN10-105" }
+    ]
+  };
+  const FALLBACK_EXAMS = {"TIN10-101": {"code": "TIN10-101", "mcq": [{"num": 1, "q": "Để tìm kiếm tài liệu học tập đáng tin cậy phục vụ bài thuyết trình môn Lịch sử trên Internet, cách làm nào sau đây là hiệu quả và khoa học nhất?", "opts": {"A": "Sao chép nguyên văn bài đăng từ một trang mạng xã hội không rõ tác giả.", "B": "Chỉ lấy kết quả quảng cáo đầu tiên xuất hiện trên trang tìm kiếm.", "C": "Dùng từ khóa thật dài dưới dạng một đoạn văn kể lể cảm xúc.", "D": "Sử dụng từ khóa trọng tâm, ưu tiên cổng thông tin điện tử chính thống, thư viện số, học liệu mở có kiểm duyệt."}}, {"num": 2, "q": "Hệ thống tưới tiêu tự động trong nông nghiệp sử dụng các cảm biến độ ẩm gửi dữ liệu qua mạng về bộ điều khiển trung tâm và điện thoại của nông dân là ứng dụng tiêu biểu của công nghệ nào?", "opts": {"A": "Kết nối vạn vật (IoT).", "B": "Hệ quản trị cơ sở dữ liệu quan hệ.", "C": "Mạng ngang hàng nội bộ (P2P).", "D": "Đồ họa vectơ (Vector Graphics)."}}, {"num": 3, "q": "Thiết bị nào sau đây là thiết bị thông minh?", "opts": {"A": "Máy tính bỏ túi chỉ có chức năng cộng, trừ, nhân, chia.", "B": "Điện thoại thông minh (Smartphone).", "C": "Đồng hồ đeo tay cơ học truyền thống.", "D": "Bàn là điện chỉ có núm vặn chỉnh nhiệt độ cơ học."}}, {"num": 4, "q": "Một tệp video bài giảng có dung lượng 2 GB. Nếu quy đổi theo chuẩn nhị phân trong tin học (1 GB = 1024 MB), dung lượng tệp này bằng bao nhiêu MB?", "opts": {"A": "2000 MB.", "B": "1024 MB.", "C": "2048 MB.", "D": "512 MB."}}, {"num": 5, "q": "Khi muốn sao chép ảnh từ điện thoại thông minh sang máy tính cá nhân bằng cáp USB, sau khi cắm cáp vào hai thiết bị, người dùng cần chọn chế độ nào trên điện thoại?", "opts": {"A": "Chia sẻ mạng qua USB (USB Tethering).", "B": "Chế độ máy bay (Airplane Mode).", "C": "Chỉ sạc điện thoại (Charging only).", "D": "Truyền tệp / Truyền ảnh (File Transfer / MTP)."}}, {"num": 6, "q": "Hành động nào sau đây thể hiện nghĩa vụ tôn trọng bản quyền khi sử dụng hình ảnh hoặc bài viết trên Internet?", "opts": {"A": "Xóa tên tác giả trên ảnh để đăng lên trang cá nhân của mình.", "B": "Tải phim bản quyền từ trang web lậu để phát hành lại kiếm tiền.", "C": "Bẻ khóa phần mềm thương mại để chia sẻ miễn phí cho bạn bè.", "D": "Ghi rõ nguồn gốc, tên tác giả và tuân thủ điều khoản giấy phép sử dụng."}}, {"num": 7, "q": "Hoạt động nào sau đây không thuộc quá trình xử lí thông tin cơ bản của con người và máy tính?", "opts": {"A": "Biến đổi dữ liệu.", "B": "Tiếp nhận dữ liệu.", "C": "Tiêu hủy thiết bị lưu trữ.", "D": "Lưu trữ dữ liệu."}}, {"num": 8, "q": "Một nhóm học sinh làm dự án học tập chung trên Google Drive để mọi thành viên ở nhà vẫn có thể cùng chỉnh sửa một tệp báo cáo theo thời gian thực. Ưu điểm nổi bật của dịch vụ điện toán đám mây trong tình huống này là gì?", "opts": {"A": "Không cần kết nối Internet vẫn cập nhật được dữ liệu chung.", "B": "Truy cập, chia sẻ và cộng tác dữ liệu mọi lúc, mọi nơi trên nhiều thiết bị có mạng.", "C": "Tự động nâng cấp phần cứng của máy tính cá nhân.", "D": "Miễn phí hoàn toàn dung lượng lưu trữ không giới hạn cho mọi người dùng."}}, {"num": 9, "q": "Phát biểu nào sau đây đúng khi nói về mạng Internet?", "opts": {"A": "Internet là mạng toàn cầu kết nối hàng triệu mạng máy tính trên khắp thế giới.", "B": "Internet chỉ cho phép truyền tải dữ liệu văn bản, không truyền được âm thanh.", "C": "Internet thuộc quyền sở hữu và quản lí độc quyền của một quốc gia.", "D": "Internet là mạng cục bộ chỉ kết nối các máy tính trong một phòng học."}}, {"num": 10, "q": "Phần mềm độc hại nào thường ngụy trang dưới dạng một phần mềm hữu ích hoặc trò chơi miễn phí để lừa người dùng tự cài đặt vào máy tính, sau đó mở cửa hậu đánh cắp dữ liệu?", "opts": {"A": "Trình duyệt web (Web Browser).", "B": "Bộ gõ tiếng Việt.", "C": "Phần mềm gián điệp Trojan.", "D": "Tường lửa (Firewall)."}}, {"num": 11, "q": "Đặc điểm cốt lõi nào giúp phân biệt thiết bị thông minh với các thiết bị điện tử thông thường?", "opts": {"A": "Có kích thước nhỏ gọn và sử dụng pin sạc.", "B": "Có khả năng xử lí thông tin, kết nối mạng và hoạt động tự chủ ở mức độ nhất định.", "C": "Được sản xuất bằng dây chuyền công nghiệp hiện đại.", "D": "Có màn hình màu cảm ứng độ phân giải cao."}}, {"num": 12, "q": "Khi sử dụng máy tìm kiếm (như Google), việc đặt cụm từ khóa trong cặp dấu ngoặc kép \"Tin học 10 Kết nối tri thức\" có tác dụng gì?", "opts": {"A": "Chỉ tìm kiếm các tệp định dạng PDF.", "B": "Dịch cụm từ đó sang tiếng Anh trước khi tìm kiếm.", "C": "Chỉ tìm các trang web có chứa chính xác toàn bộ cụm từ theo đúng thứ tự.", "D": "Loại bỏ các trang web chứa cụm từ đó."}}, {"num": 13, "q": "Trong phần mềm Inkscape, công cụ nào sau đây được dùng để vẽ các đối tượng tự do dạng đường (gồm các đoạn thẳng hoặc đoạn cong nối tiếp nhau)?", "opts": {"A": "Công cụ Star (vẽ hình sao và đa giác).", "B": "Công cụ Text (tạo đối tượng văn bản).", "C": "Công cụ Rectangle (vẽ hình chữ nhật).", "D": "Công cụ Pen (vẽ đường Bezier và đoạn thẳng)."}}, {"num": 14, "q": "Ưu điểm nổi bật của hình ảnh đồ họa vectơ so với hình ảnh đồ họa điểm ảnh (bitmap) là gì?", "opts": {"A": "Thể hiện chi tiết màu sắc tự nhiên của ảnh chụp phong cảnh chân thực hơn.", "B": "Chỉ hiển thị được hai màu đen và trắng.", "C": "Có thể phóng to hoặc thu nhỏ tùy ý mà hình ảnh vẫn sắc nét, không bị vỡ hạt.", "D": "Dung lượng tệp luôn lớn hơn gấp nhiều lần so với ảnh chụp thông thường."}}, {"num": 15, "q": "Muốn biến đổi một hình chữ nhật vẽ sẵn trong Inkscape thành một hình tam giác bằng cách chỉnh sửa các điểm neo, bước thao tác bắt buộc trước khi dùng công cụ tinh chỉnh điểm neo là gì?", "opts": {"A": "Chọn lệnh Object → Group để nhóm đối tượng.", "B": "Chọn lệnh Path → Object to Path để chuyển hình khối thành đối tượng đường.", "C": "Chọn lệnh Text → Put on Path.", "D": "Chọn lệnh File → Export PNG Image."}}, {"num": 16, "q": "Trong Inkscape, bạn An vẽ lần lượt ba đối tượng: đầu tiên vẽ hình chữ nhật màu xanh, tiếp theo vẽ hình tròn màu vàng chồng lên, cuối cùng vẽ ngôi sao màu đỏ chồng lên hai hình trên. Thứ tự xếp lớp từ dưới lên trên của các đối tượng là gì?", "opts": {"A": "Hình chữ nhật xanh → Hình tròn vàng → Ngôi sao đỏ.", "B": "Hình tròn vàng → Hình chữ nhật xanh → Ngôi sao đỏ.", "C": "Ngôi sao đỏ → Hình tròn vàng → Hình chữ nhật xanh.", "D": "Tất cả các đối tượng nằm trên cùng một mặt phẳng không có thứ tự lớp."}}, {"num": 17, "q": "Trong phần mềm thiết kế đồ họa Inkscape, khu vực hình chữ nhật có viền nằm giữa vùng làm việc dùng để xác định phạm vi nội dung sẽ được xuất bản hoặc in ấn được gọi là gì?", "opts": {"A": "Trang in (Page).", "B": "Hộp công cụ (Tool Box).", "C": "Bảng màu (Color Palette).", "D": "Thanh trạng thái (Status Bar)."}}, {"num": 18, "q": "Để tạo hình mặt trăng lưỡi liềm từ hai hình tròn đặt chồng lệch nhau (hình tròn lớp trên che một phần hình tròn lớp dưới), trong bảng chọn Path của Inkscape em cần chọn phép ghép nào?", "opts": {"A": "Difference (Hiệu).", "B": "Intersection (Giao).", "C": "Exclusion (Loại trừ phần giao).", "D": "Union (Hợp)."}}, {"num": 19, "q": "Trong hộp thoại Fill and Stroke của phần mềm Inkscape, thẻ Stroke style dùng để thiết lập thuộc tính nào cho đối tượng?", "opts": {"A": "Màu tô bên trong đối tượng.", "B": "Màu sắc của đường viền.", "C": "Hiệu ứng đổ bóng 3D cho văn bản.", "D": "Độ dày, kiểu nét vẽ (liền, đứt đoạn) của đường viền."}}, {"num": 20, "q": "Trong bảng thiết lập màu của Inkscape, thông số Opacity (hoặc kênh Alpha A) biểu thị điều gì?", "opts": {"A": "Góc xoay của đối tượng theo chiều kim đồng hồ.", "B": "Độ mờ đục (mức độ trong suốt) của đối tượng.", "C": "Độ dày của nét viền tính theo milimét.", "D": "Độ sáng tối của màn hình máy tính."}}, {"num": 21, "q": "Trong phần mềm Inkscape, lệnh Text → Put on Path có chức năng gì?", "opts": {"A": "Tự động kiểm tra lỗi chính tả cho đoạn văn bản.", "B": "Chuyển đổi toàn bộ văn bản thành hình ảnh điểm ảnh (bitmap).", "C": "Xóa bỏ hoàn toàn đường dẫn sau khi nhập văn bản.", "D": "Đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn."}}, {"num": 22, "q": "Trong Inkscape, phép ghép đối tượng nào trong bảng chọn Path dùng để hợp nhất toàn bộ vùng diện tích của hai hình A và B thành một đối tượng thống nhất duy nhất?", "opts": {"A": "Phép hợp (Union).", "B": "Phép chia (Division).", "C": "Phép giao (Intersection).", "D": "Phép hiệu (Difference)."}}, {"num": 23, "q": "Khi nghi ngờ một tin nhắn thông báo khóa tài khoản ngân hàng là giả mạo, cách xử lí an toàn và chính xác nhất của người dùng là gì?", "opts": {"A": "Chuyển tiếp tin nhắn đó cho nhiều người để nhờ bấm thử.", "B": "Liên hệ trực tiếp tổng đài chính thức của ngân hàng để kiểm tra.", "C": "Bấm ngay vào đường link trong tin nhắn để kiểm tra.", "D": "Nhập mật khẩu và mã OTP để xác minh chủ tài khoản."}}, {"num": 24, "q": "Khi sử dụng hình ảnh trên Internet có gắn giấy phép Creative Commons (CC BY), người dùng cần tuân thủ điều kiện bắt buộc nào sau đây?", "opts": {"A": "Phải trả phí bản quyền trực tiếp cho tác giả trước khi tải về.", "B": "Phải xóa bỏ toàn bộ thông tin liên quan đến tác giả gốc.", "C": "Không được phép chia sẻ lại hình ảnh dưới bất kì hình thức nào.", "D": "Ghi đầy đủ tên tác giả và nguồn dẫn bên dưới ảnh khi sử dụng."}}, {"num": 25, "q": "Khi nhận được một tin nhắn SMS từ số lạ thông báo tài khoản ngân hàng sắp bị khóa và kèm đường link yêu cầu đăng nhập gấp để xác thực, đây là dấu hiệu của hình thức tấn công nào?", "opts": {"A": "Cập nhật phần mềm tự động.", "B": "Bảo trì hệ thống định kì.", "C": "Sao lưu dữ liệu đám mây.", "D": "Lừa đảo đánh cắp thông tin tài khoản (Phishing)."}}, {"num": 26, "q": "Trong Inkscape, điểm neo góc (corner node) thường có biểu tượng hình gì và có đặc điểm nào sau đây?", "opts": {"A": "Hình tròn, bắt buộc hai đường chỉ hướng luôn thẳng hàng 180 độ.", "B": "Hình tam giác, không thể thay đổi vị trí sau khi vẽ.", "C": "Hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn.", "D": "Hình ngôi sao, tự động xóa đối tượng khi nhấp chuột vào."}}, {"num": 27, "q": "Tác dụng chính của việc sử dụng xác thực hai yếu tố (2FA) đối với tài khoản trực tuyến là gì?", "opts": {"A": "Giúp tăng tốc độ đường truyền Internet khi tải tệp.", "B": "Bổ sung thêm lớp bảo vệ thứ hai ngoài mật khẩu, ngăn chặn truy cập trái phép.", "C": "Miễn phí hoàn toàn phí duy trì tài khoản ngân hàng.", "D": "Tự động khôi phục các tệp tin đã bị xóa vĩnh viễn."}}, {"num": 28, "q": "Hành vi tự ý tải một bài thơ của tác giả khác trên mạng, sửa lại vài từ rồi ghi tên tác giả là mình vi phạm quy định nào sau đây?", "opts": {"A": "Tiêu chuẩn nén dữ liệu hình ảnh.", "B": "Giao thức truyền tải siêu văn bản.", "C": "Quy tắc đặt tên tệp trong hệ điều hành.", "D": "Luật Sở hữu trí tuệ (đạo văn, mạo danh tác giả)."}}], "tf": [{"num": 1, "stem": "Xét hai đối tượng hình học trong Inkscape: hình tròn A nằm ở lớp dưới và hình vuông B nằm ở lớp trên sao cho hai hình có phần diện tích giao nhau. Đánh giá kết quả các phép ghép đối tượng trong bảng chọn Path:", "items": [{"id": "a", "text": "Phép giao (Intersection) chỉ giữ lại phần diện tích thuộc cả hình A và hình B."}, {"id": "b", "text": "Phép hiệu (Difference) giữ lại phần diện tích chung (phần giao nhau) của hai hình A và B."}, {"id": "c", "text": "Phép hợp (Union) gộp cả hai hình A và B thành một đối tượng thống nhất duy nhất."}, {"id": "d", "text": "Phép chia (Division) dùng đường viền của hình lớp trên B để chia hình lớp dưới A thành các phần tách biệt."}]}, {"num": 2, "stem": "Khi làm việc với đối tượng đường và văn bản trong phần mềm Inkscape, xét các phát biểu kỹ thuật sau:", "items": [{"id": "a", "text": "Sau khi đặt văn bản theo đường cong, nếu xóa đối tượng đường cong đó thì văn bản vẫn giữ nguyên hình dạng uốn cong ban đầu."}, {"id": "b", "text": "Điểm neo trơn (smooth node) có hai đường chỉ hướng luôn vuông góc với nhau để tạo góc gấp khúc."}, {"id": "c", "text": "Lệnh Text → Put on Path giúp đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn."}, {"id": "d", "text": "Điểm neo góc (corner node) thường có biểu tượng hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn."}]}], "essay": "Câu 1. (1,0 điểm) Tình huống: Hiện nay, nhiều học sinh sử dụng các công cụ AI tạo sinh (như ChatGPT, Gemini, Copilot...) để giải bài tập về nhà, viết bài luận hoặc tóm tắt tài liệu chỉ trong vài giây. Tuy nhiên, trong một bài kiểm tra môn Lịch sử, một học sinh đã sử dụng AI để tạo bài viết và nộp nguyên văn mà không kiểm tra lại. Kết quả là bài làm bị điểm kém vì chứa nhiều sự kiện sai lệch so với thực tế và bị giáo viên phát hiện là sản phẩm sao chép từ AI.\nBằng kiến thức đã học về Trí tuệ nhân tạo và đạo đức số, em hãy:\na) Đánh giá hệ lụy lâu dài đối với năng lực của người học và môi trường giáo dục nếu tình trạng nộp bài nguyên văn từ AI trở nên phổ biến. (0,5 điểm)\nb) Đề xuất một quy trình (gồm 03 bước cụ thể) để học sinh sử dụng AI làm \"trợ lý học tập\" hiệu quả khi thực hiện một dự án nghiên cứu hoặc bài luận, vừa phát huy sức mạnh công nghệ vừa đảm bảo tính trung thực học thuật. (0,5 điểm)"}, "TIN10-102": {"code": "TIN10-102", "mcq": [{"num": 1, "q": "Khi muốn sao chép ảnh từ điện thoại thông minh sang máy tính cá nhân bằng cáp USB, sau khi cắm cáp vào hai thiết bị, người dùng cần chọn chế độ nào trên điện thoại?", "opts": {"A": "Truyền tệp / Truyền ảnh (File Transfer / MTP).", "B": "Chỉ sạc điện thoại (Charging only).", "C": "Chia sẻ mạng qua USB (USB Tethering).", "D": "Chế độ máy bay (Airplane Mode)."}}, {"num": 2, "q": "Thiết bị nào sau đây là thiết bị thông minh?", "opts": {"A": "Đồng hồ đeo tay cơ học truyền thống.", "B": "Điện thoại thông minh (Smartphone).", "C": "Bàn là điện chỉ có núm vặn chỉnh nhiệt độ cơ học.", "D": "Máy tính bỏ túi chỉ có chức năng cộng, trừ, nhân, chia."}}, {"num": 3, "q": "Phần mềm độc hại nào thường ngụy trang dưới dạng một phần mềm hữu ích hoặc trò chơi miễn phí để lừa người dùng tự cài đặt vào máy tính, sau đó mở cửa hậu đánh cắp dữ liệu?", "opts": {"A": "Tường lửa (Firewall).", "B": "Trình duyệt web (Web Browser).", "C": "Phần mềm gián điệp Trojan.", "D": "Bộ gõ tiếng Việt."}}, {"num": 4, "q": "Hoạt động nào sau đây không thuộc quá trình xử lí thông tin cơ bản của con người và máy tính?", "opts": {"A": "Lưu trữ dữ liệu.", "B": "Biến đổi dữ liệu.", "C": "Tiêu hủy thiết bị lưu trữ.", "D": "Tiếp nhận dữ liệu."}}, {"num": 5, "q": "Khi sử dụng máy tìm kiếm (như Google), việc đặt cụm từ khóa trong cặp dấu ngoặc kép \"Tin học 10 Kết nối tri thức\" có tác dụng gì?", "opts": {"A": "Dịch cụm từ đó sang tiếng Anh trước khi tìm kiếm.", "B": "Chỉ tìm kiếm các tệp định dạng PDF.", "C": "Chỉ tìm các trang web có chứa chính xác toàn bộ cụm từ theo đúng thứ tự.", "D": "Loại bỏ các trang web chứa cụm từ đó."}}, {"num": 6, "q": "Phát biểu nào sau đây đúng khi nói về mạng Internet?", "opts": {"A": "Internet thuộc quyền sở hữu và quản lí độc quyền của một quốc gia.", "B": "Internet là mạng toàn cầu kết nối hàng triệu mạng máy tính trên khắp thế giới.", "C": "Internet chỉ cho phép truyền tải dữ liệu văn bản, không truyền được âm thanh.", "D": "Internet là mạng cục bộ chỉ kết nối các máy tính trong một phòng học."}}, {"num": 7, "q": "Một tệp video bài giảng có dung lượng 2 GB. Nếu quy đổi theo chuẩn nhị phân trong tin học (1 GB = 1024 MB), dung lượng tệp này bằng bao nhiêu MB?", "opts": {"A": "1024 MB.", "B": "512 MB.", "C": "2000 MB.", "D": "2048 MB."}}, {"num": 8, "q": "Đặc điểm cốt lõi nào giúp phân biệt thiết bị thông minh với các thiết bị điện tử thông thường?", "opts": {"A": "Được sản xuất bằng dây chuyền công nghiệp hiện đại.", "B": "Có màn hình màu cảm ứng độ phân giải cao.", "C": "Có kích thước nhỏ gọn và sử dụng pin sạc.", "D": "Có khả năng xử lí thông tin, kết nối mạng và hoạt động tự chủ ở mức độ nhất định."}}, {"num": 9, "q": "Hành động nào sau đây thể hiện nghĩa vụ tôn trọng bản quyền khi sử dụng hình ảnh hoặc bài viết trên Internet?", "opts": {"A": "Ghi rõ nguồn gốc, tên tác giả và tuân thủ điều khoản giấy phép sử dụng.", "B": "Bẻ khóa phần mềm thương mại để chia sẻ miễn phí cho bạn bè.", "C": "Xóa tên tác giả trên ảnh để đăng lên trang cá nhân của mình.", "D": "Tải phim bản quyền từ trang web lậu để phát hành lại kiếm tiền."}}, {"num": 10, "q": "Một nhóm học sinh làm dự án học tập chung trên Google Drive để mọi thành viên ở nhà vẫn có thể cùng chỉnh sửa một tệp báo cáo theo thời gian thực. Ưu điểm nổi bật của dịch vụ điện toán đám mây trong tình huống này là gì?", "opts": {"A": "Miễn phí hoàn toàn dung lượng lưu trữ không giới hạn cho mọi người dùng.", "B": "Truy cập, chia sẻ và cộng tác dữ liệu mọi lúc, mọi nơi trên nhiều thiết bị có mạng.", "C": "Không cần kết nối Internet vẫn cập nhật được dữ liệu chung.", "D": "Tự động nâng cấp phần cứng của máy tính cá nhân."}}, {"num": 11, "q": "Để tìm kiếm tài liệu học tập đáng tin cậy phục vụ bài thuyết trình môn Lịch sử trên Internet, cách làm nào sau đây là hiệu quả và khoa học nhất?", "opts": {"A": "Sao chép nguyên văn bài đăng từ một trang mạng xã hội không rõ tác giả.", "B": "Dùng từ khóa thật dài dưới dạng một đoạn văn kể lể cảm xúc.", "C": "Sử dụng từ khóa trọng tâm, ưu tiên cổng thông tin điện tử chính thống, thư viện số, học liệu mở có kiểm duyệt.", "D": "Chỉ lấy kết quả quảng cáo đầu tiên xuất hiện trên trang tìm kiếm."}}, {"num": 12, "q": "Hệ thống tưới tiêu tự động trong nông nghiệp sử dụng các cảm biến độ ẩm gửi dữ liệu qua mạng về bộ điều khiển trung tâm và điện thoại của nông dân là ứng dụng tiêu biểu của công nghệ nào?", "opts": {"A": "Mạng ngang hàng nội bộ (P2P).", "B": "Kết nối vạn vật (IoT).", "C": "Hệ quản trị cơ sở dữ liệu quan hệ.", "D": "Đồ họa vectơ (Vector Graphics)."}}, {"num": 13, "q": "Để tạo hình mặt trăng lưỡi liềm từ hai hình tròn đặt chồng lệch nhau (hình tròn lớp trên che một phần hình tròn lớp dưới), trong bảng chọn Path của Inkscape em cần chọn phép ghép nào?", "opts": {"A": "Union (Hợp).", "B": "Intersection (Giao).", "C": "Exclusion (Loại trừ phần giao).", "D": "Difference (Hiệu)."}}, {"num": 14, "q": "Trong hộp thoại Fill and Stroke của phần mềm Inkscape, thẻ Stroke style dùng để thiết lập thuộc tính nào cho đối tượng?", "opts": {"A": "Màu tô bên trong đối tượng.", "B": "Hiệu ứng đổ bóng 3D cho văn bản.", "C": "Màu sắc của đường viền.", "D": "Độ dày, kiểu nét vẽ (liền, đứt đoạn) của đường viền."}}, {"num": 15, "q": "Trong phần mềm Inkscape, công cụ nào sau đây được dùng để vẽ các đối tượng tự do dạng đường (gồm các đoạn thẳng hoặc đoạn cong nối tiếp nhau)?", "opts": {"A": "Công cụ Star (vẽ hình sao và đa giác).", "B": "Công cụ Text (tạo đối tượng văn bản).", "C": "Công cụ Pen (vẽ đường Bezier và đoạn thẳng).", "D": "Công cụ Rectangle (vẽ hình chữ nhật)."}}, {"num": 16, "q": "Trong phần mềm thiết kế đồ họa Inkscape, khu vực hình chữ nhật có viền nằm giữa vùng làm việc dùng để xác định phạm vi nội dung sẽ được xuất bản hoặc in ấn được gọi là gì?", "opts": {"A": "Trang in (Page).", "B": "Hộp công cụ (Tool Box).", "C": "Bảng màu (Color Palette).", "D": "Thanh trạng thái (Status Bar)."}}, {"num": 17, "q": "Trong Inkscape, bạn An vẽ lần lượt ba đối tượng: đầu tiên vẽ hình chữ nhật màu xanh, tiếp theo vẽ hình tròn màu vàng chồng lên, cuối cùng vẽ ngôi sao màu đỏ chồng lên hai hình trên. Thứ tự xếp lớp từ dưới lên trên của các đối tượng là gì?", "opts": {"A": "Hình tròn vàng → Hình chữ nhật xanh → Ngôi sao đỏ.", "B": "Tất cả các đối tượng nằm trên cùng một mặt phẳng không có thứ tự lớp.", "C": "Ngôi sao đỏ → Hình tròn vàng → Hình chữ nhật xanh.", "D": "Hình chữ nhật xanh → Hình tròn vàng → Ngôi sao đỏ."}}, {"num": 18, "q": "Trong bảng thiết lập màu của Inkscape, thông số Opacity (hoặc kênh Alpha A) biểu thị điều gì?", "opts": {"A": "Độ sáng tối của màn hình máy tính.", "B": "Độ mờ đục (mức độ trong suốt) của đối tượng.", "C": "Độ dày của nét viền tính theo milimét.", "D": "Góc xoay của đối tượng theo chiều kim đồng hồ."}}, {"num": 19, "q": "Ưu điểm nổi bật của hình ảnh đồ họa vectơ so với hình ảnh đồ họa điểm ảnh (bitmap) là gì?", "opts": {"A": "Dung lượng tệp luôn lớn hơn gấp nhiều lần so với ảnh chụp thông thường.", "B": "Chỉ hiển thị được hai màu đen và trắng.", "C": "Thể hiện chi tiết màu sắc tự nhiên của ảnh chụp phong cảnh chân thực hơn.", "D": "Có thể phóng to hoặc thu nhỏ tùy ý mà hình ảnh vẫn sắc nét, không bị vỡ hạt."}}, {"num": 20, "q": "Muốn biến đổi một hình chữ nhật vẽ sẵn trong Inkscape thành một hình tam giác bằng cách chỉnh sửa các điểm neo, bước thao tác bắt buộc trước khi dùng công cụ tinh chỉnh điểm neo là gì?", "opts": {"A": "Chọn lệnh Object → Group để nhóm đối tượng.", "B": "Chọn lệnh Path → Object to Path để chuyển hình khối thành đối tượng đường.", "C": "Chọn lệnh File → Export PNG Image.", "D": "Chọn lệnh Text → Put on Path."}}, {"num": 21, "q": "Hành vi tự ý tải một bài thơ của tác giả khác trên mạng, sửa lại vài từ rồi ghi tên tác giả là mình vi phạm quy định nào sau đây?", "opts": {"A": "Quy tắc đặt tên tệp trong hệ điều hành.", "B": "Luật Sở hữu trí tuệ (đạo văn, mạo danh tác giả).", "C": "Giao thức truyền tải siêu văn bản.", "D": "Tiêu chuẩn nén dữ liệu hình ảnh."}}, {"num": 22, "q": "Tác dụng chính của việc sử dụng xác thực hai yếu tố (2FA) đối với tài khoản trực tuyến là gì?", "opts": {"A": "Giúp tăng tốc độ đường truyền Internet khi tải tệp.", "B": "Miễn phí hoàn toàn phí duy trì tài khoản ngân hàng.", "C": "Tự động khôi phục các tệp tin đã bị xóa vĩnh viễn.", "D": "Bổ sung thêm lớp bảo vệ thứ hai ngoài mật khẩu, ngăn chặn truy cập trái phép."}}, {"num": 23, "q": "Khi nhận được một tin nhắn SMS từ số lạ thông báo tài khoản ngân hàng sắp bị khóa và kèm đường link yêu cầu đăng nhập gấp để xác thực, đây là dấu hiệu của hình thức tấn công nào?", "opts": {"A": "Cập nhật phần mềm tự động.", "B": "Lừa đảo đánh cắp thông tin tài khoản (Phishing).", "C": "Sao lưu dữ liệu đám mây.", "D": "Bảo trì hệ thống định kì."}}, {"num": 24, "q": "Trong Inkscape, phép ghép đối tượng nào trong bảng chọn Path dùng để hợp nhất toàn bộ vùng diện tích của hai hình A và B thành một đối tượng thống nhất duy nhất?", "opts": {"A": "Phép giao (Intersection).", "B": "Phép hiệu (Difference).", "C": "Phép chia (Division).", "D": "Phép hợp (Union)."}}, {"num": 25, "q": "Khi nghi ngờ một tin nhắn thông báo khóa tài khoản ngân hàng là giả mạo, cách xử lí an toàn và chính xác nhất của người dùng là gì?", "opts": {"A": "Liên hệ trực tiếp tổng đài chính thức của ngân hàng để kiểm tra.", "B": "Bấm ngay vào đường link trong tin nhắn để kiểm tra.", "C": "Nhập mật khẩu và mã OTP để xác minh chủ tài khoản.", "D": "Chuyển tiếp tin nhắn đó cho nhiều người để nhờ bấm thử."}}, {"num": 26, "q": "Trong phần mềm Inkscape, lệnh Text → Put on Path có chức năng gì?", "opts": {"A": "Xóa bỏ hoàn toàn đường dẫn sau khi nhập văn bản.", "B": "Tự động kiểm tra lỗi chính tả cho đoạn văn bản.", "C": "Đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn.", "D": "Chuyển đổi toàn bộ văn bản thành hình ảnh điểm ảnh (bitmap)."}}, {"num": 27, "q": "Trong Inkscape, điểm neo góc (corner node) thường có biểu tượng hình gì và có đặc điểm nào sau đây?", "opts": {"A": "Hình ngôi sao, tự động xóa đối tượng khi nhấp chuột vào.", "B": "Hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn.", "C": "Hình tam giác, không thể thay đổi vị trí sau khi vẽ.", "D": "Hình tròn, bắt buộc hai đường chỉ hướng luôn thẳng hàng 180 độ."}}, {"num": 28, "q": "Khi sử dụng hình ảnh trên Internet có gắn giấy phép Creative Commons (CC BY), người dùng cần tuân thủ điều kiện bắt buộc nào sau đây?", "opts": {"A": "Không được phép chia sẻ lại hình ảnh dưới bất kì hình thức nào.", "B": "Ghi đầy đủ tên tác giả và nguồn dẫn bên dưới ảnh khi sử dụng.", "C": "Phải xóa bỏ toàn bộ thông tin liên quan đến tác giả gốc.", "D": "Phải trả phí bản quyền trực tiếp cho tác giả trước khi tải về."}}], "tf": [{"num": 1, "stem": "Xét hai đối tượng hình học trong Inkscape: hình tròn A nằm ở lớp dưới và hình vuông B nằm ở lớp trên sao cho hai hình có phần diện tích giao nhau. Đánh giá kết quả các phép ghép đối tượng trong bảng chọn Path:", "items": [{"id": "a", "text": "Phép giao (Intersection) chỉ giữ lại phần diện tích thuộc cả hình A và hình B."}, {"id": "b", "text": "Phép hiệu (Difference) giữ lại phần diện tích chung (phần giao nhau) của hai hình A và B."}, {"id": "c", "text": "Phép hợp (Union) gộp cả hai hình A và B thành một đối tượng thống nhất duy nhất."}, {"id": "d", "text": "Phép chia (Division) dùng đường viền của hình lớp trên B để chia hình lớp dưới A thành các phần tách biệt."}]}, {"num": 2, "stem": "Khi làm việc với đối tượng đường và văn bản trong phần mềm Inkscape, xét các phát biểu kỹ thuật sau:", "items": [{"id": "a", "text": "Sau khi đặt văn bản theo đường cong, nếu xóa đối tượng đường cong đó thì văn bản vẫn giữ nguyên hình dạng uốn cong ban đầu."}, {"id": "b", "text": "Điểm neo góc (corner node) thường có biểu tượng hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn."}, {"id": "c", "text": "Lệnh Text → Put on Path giúp đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn."}, {"id": "d", "text": "Điểm neo trơn (smooth node) có hai đường chỉ hướng luôn vuông góc với nhau để tạo góc gấp khúc."}]}], "essay": "Câu 1. (1,0 điểm) Tình huống: Hiện nay, nhiều học sinh sử dụng các công cụ AI tạo sinh (như ChatGPT, Gemini, Copilot...) để giải bài tập về nhà, viết bài luận hoặc tóm tắt tài liệu chỉ trong vài giây. Tuy nhiên, trong một bài kiểm tra môn Lịch sử, một học sinh đã sử dụng AI để tạo bài viết và nộp nguyên văn mà không kiểm tra lại. Kết quả là bài làm bị điểm kém vì chứa nhiều sự kiện sai lệch so với thực tế và bị giáo viên phát hiện là sản phẩm sao chép từ AI.\nBằng kiến thức đã học về Trí tuệ nhân tạo và đạo đức số, em hãy:\na) Đánh giá hệ lụy lâu dài đối với năng lực của người học và môi trường giáo dục nếu tình trạng nộp bài nguyên văn từ AI trở nên phổ biến. (0,5 điểm)\nb) Đề xuất một quy trình (gồm 03 bước cụ thể) để học sinh sử dụng AI làm \"trợ lý học tập\" hiệu quả khi thực hiện một dự án nghiên cứu hoặc bài luận, vừa phát huy sức mạnh công nghệ vừa đảm bảo tính trung thực học thuật. (0,5 điểm)"}, "TIN10-103": {"code": "TIN10-103", "mcq": [{"num": 1, "q": "Hành động nào sau đây thể hiện nghĩa vụ tôn trọng bản quyền khi sử dụng hình ảnh hoặc bài viết trên Internet?", "opts": {"A": "Bẻ khóa phần mềm thương mại để chia sẻ miễn phí cho bạn bè.", "B": "Xóa tên tác giả trên ảnh để đăng lên trang cá nhân của mình.", "C": "Tải phim bản quyền từ trang web lậu để phát hành lại kiếm tiền.", "D": "Ghi rõ nguồn gốc, tên tác giả và tuân thủ điều khoản giấy phép sử dụng."}}, {"num": 2, "q": "Thiết bị nào sau đây là thiết bị thông minh?", "opts": {"A": "Điện thoại thông minh (Smartphone).", "B": "Bàn là điện chỉ có núm vặn chỉnh nhiệt độ cơ học.", "C": "Đồng hồ đeo tay cơ học truyền thống.", "D": "Máy tính bỏ túi chỉ có chức năng cộng, trừ, nhân, chia."}}, {"num": 3, "q": "Phát biểu nào sau đây đúng khi nói về mạng Internet?", "opts": {"A": "Internet chỉ cho phép truyền tải dữ liệu văn bản, không truyền được âm thanh.", "B": "Internet là mạng toàn cầu kết nối hàng triệu mạng máy tính trên khắp thế giới.", "C": "Internet là mạng cục bộ chỉ kết nối các máy tính trong một phòng học.", "D": "Internet thuộc quyền sở hữu và quản lí độc quyền của một quốc gia."}}, {"num": 4, "q": "Phần mềm độc hại nào thường ngụy trang dưới dạng một phần mềm hữu ích hoặc trò chơi miễn phí để lừa người dùng tự cài đặt vào máy tính, sau đó mở cửa hậu đánh cắp dữ liệu?", "opts": {"A": "Phần mềm gián điệp Trojan.", "B": "Bộ gõ tiếng Việt.", "C": "Tường lửa (Firewall).", "D": "Trình duyệt web (Web Browser)."}}, {"num": 5, "q": "Khi sử dụng máy tìm kiếm (như Google), việc đặt cụm từ khóa trong cặp dấu ngoặc kép \"Tin học 10 Kết nối tri thức\" có tác dụng gì?", "opts": {"A": "Chỉ tìm các trang web có chứa chính xác toàn bộ cụm từ theo đúng thứ tự.", "B": "Loại bỏ các trang web chứa cụm từ đó.", "C": "Dịch cụm từ đó sang tiếng Anh trước khi tìm kiếm.", "D": "Chỉ tìm kiếm các tệp định dạng PDF."}}, {"num": 6, "q": "Hệ thống tưới tiêu tự động trong nông nghiệp sử dụng các cảm biến độ ẩm gửi dữ liệu qua mạng về bộ điều khiển trung tâm và điện thoại của nông dân là ứng dụng tiêu biểu của công nghệ nào?", "opts": {"A": "Hệ quản trị cơ sở dữ liệu quan hệ.", "B": "Mạng ngang hàng nội bộ (P2P).", "C": "Đồ họa vectơ (Vector Graphics).", "D": "Kết nối vạn vật (IoT)."}}, {"num": 7, "q": "Một nhóm học sinh làm dự án học tập chung trên Google Drive để mọi thành viên ở nhà vẫn có thể cùng chỉnh sửa một tệp báo cáo theo thời gian thực. Ưu điểm nổi bật của dịch vụ điện toán đám mây trong tình huống này là gì?", "opts": {"A": "Không cần kết nối Internet vẫn cập nhật được dữ liệu chung.", "B": "Miễn phí hoàn toàn dung lượng lưu trữ không giới hạn cho mọi người dùng.", "C": "Tự động nâng cấp phần cứng của máy tính cá nhân.", "D": "Truy cập, chia sẻ và cộng tác dữ liệu mọi lúc, mọi nơi trên nhiều thiết bị có mạng."}}, {"num": 8, "q": "Khi muốn sao chép ảnh từ điện thoại thông minh sang máy tính cá nhân bằng cáp USB, sau khi cắm cáp vào hai thiết bị, người dùng cần chọn chế độ nào trên điện thoại?", "opts": {"A": "Chế độ máy bay (Airplane Mode).", "B": "Truyền tệp / Truyền ảnh (File Transfer / MTP).", "C": "Chia sẻ mạng qua USB (USB Tethering).", "D": "Chỉ sạc điện thoại (Charging only)."}}, {"num": 9, "q": "Một tệp video bài giảng có dung lượng 2 GB. Nếu quy đổi theo chuẩn nhị phân trong tin học (1 GB = 1024 MB), dung lượng tệp này bằng bao nhiêu MB?", "opts": {"A": "1024 MB.", "B": "2000 MB.", "C": "512 MB.", "D": "2048 MB."}}, {"num": 10, "q": "Để tìm kiếm tài liệu học tập đáng tin cậy phục vụ bài thuyết trình môn Lịch sử trên Internet, cách làm nào sau đây là hiệu quả và khoa học nhất?", "opts": {"A": "Sử dụng từ khóa trọng tâm, ưu tiên cổng thông tin điện tử chính thống, thư viện số, học liệu mở có kiểm duyệt.", "B": "Dùng từ khóa thật dài dưới dạng một đoạn văn kể lể cảm xúc.", "C": "Chỉ lấy kết quả quảng cáo đầu tiên xuất hiện trên trang tìm kiếm.", "D": "Sao chép nguyên văn bài đăng từ một trang mạng xã hội không rõ tác giả."}}, {"num": 11, "q": "Đặc điểm cốt lõi nào giúp phân biệt thiết bị thông minh với các thiết bị điện tử thông thường?", "opts": {"A": "Có khả năng xử lí thông tin, kết nối mạng và hoạt động tự chủ ở mức độ nhất định.", "B": "Có màn hình màu cảm ứng độ phân giải cao.", "C": "Có kích thước nhỏ gọn và sử dụng pin sạc.", "D": "Được sản xuất bằng dây chuyền công nghiệp hiện đại."}}, {"num": 12, "q": "Hoạt động nào sau đây không thuộc quá trình xử lí thông tin cơ bản của con người và máy tính?", "opts": {"A": "Biến đổi dữ liệu.", "B": "Lưu trữ dữ liệu.", "C": "Tiếp nhận dữ liệu.", "D": "Tiêu hủy thiết bị lưu trữ."}}, {"num": 13, "q": "Muốn biến đổi một hình chữ nhật vẽ sẵn trong Inkscape thành một hình tam giác bằng cách chỉnh sửa các điểm neo, bước thao tác bắt buộc trước khi dùng công cụ tinh chỉnh điểm neo là gì?", "opts": {"A": "Chọn lệnh File → Export PNG Image.", "B": "Chọn lệnh Text → Put on Path.", "C": "Chọn lệnh Object → Group để nhóm đối tượng.", "D": "Chọn lệnh Path → Object to Path để chuyển hình khối thành đối tượng đường."}}, {"num": 14, "q": "Trong hộp thoại Fill and Stroke của phần mềm Inkscape, thẻ Stroke style dùng để thiết lập thuộc tính nào cho đối tượng?", "opts": {"A": "Màu sắc của đường viền.", "B": "Độ dày, kiểu nét vẽ (liền, đứt đoạn) của đường viền.", "C": "Màu tô bên trong đối tượng.", "D": "Hiệu ứng đổ bóng 3D cho văn bản."}}, {"num": 15, "q": "Trong phần mềm Inkscape, công cụ nào sau đây được dùng để vẽ các đối tượng tự do dạng đường (gồm các đoạn thẳng hoặc đoạn cong nối tiếp nhau)?", "opts": {"A": "Công cụ Rectangle (vẽ hình chữ nhật).", "B": "Công cụ Text (tạo đối tượng văn bản).", "C": "Công cụ Pen (vẽ đường Bezier và đoạn thẳng).", "D": "Công cụ Star (vẽ hình sao và đa giác)."}}, {"num": 16, "q": "Ưu điểm nổi bật của hình ảnh đồ họa vectơ so với hình ảnh đồ họa điểm ảnh (bitmap) là gì?", "opts": {"A": "Thể hiện chi tiết màu sắc tự nhiên của ảnh chụp phong cảnh chân thực hơn.", "B": "Chỉ hiển thị được hai màu đen và trắng.", "C": "Có thể phóng to hoặc thu nhỏ tùy ý mà hình ảnh vẫn sắc nét, không bị vỡ hạt.", "D": "Dung lượng tệp luôn lớn hơn gấp nhiều lần so với ảnh chụp thông thường."}}, {"num": 17, "q": "Để tạo hình mặt trăng lưỡi liềm từ hai hình tròn đặt chồng lệch nhau (hình tròn lớp trên che một phần hình tròn lớp dưới), trong bảng chọn Path của Inkscape em cần chọn phép ghép nào?", "opts": {"A": "Intersection (Giao).", "B": "Exclusion (Loại trừ phần giao).", "C": "Difference (Hiệu).", "D": "Union (Hợp)."}}, {"num": 18, "q": "Trong bảng thiết lập màu của Inkscape, thông số Opacity (hoặc kênh Alpha A) biểu thị điều gì?", "opts": {"A": "Độ dày của nét viền tính theo milimét.", "B": "Góc xoay của đối tượng theo chiều kim đồng hồ.", "C": "Độ mờ đục (mức độ trong suốt) của đối tượng.", "D": "Độ sáng tối của màn hình máy tính."}}, {"num": 19, "q": "Trong Inkscape, bạn An vẽ lần lượt ba đối tượng: đầu tiên vẽ hình chữ nhật màu xanh, tiếp theo vẽ hình tròn màu vàng chồng lên, cuối cùng vẽ ngôi sao màu đỏ chồng lên hai hình trên. Thứ tự xếp lớp từ dưới lên trên của các đối tượng là gì?", "opts": {"A": "Ngôi sao đỏ → Hình tròn vàng → Hình chữ nhật xanh.", "B": "Tất cả các đối tượng nằm trên cùng một mặt phẳng không có thứ tự lớp.", "C": "Hình chữ nhật xanh → Hình tròn vàng → Ngôi sao đỏ.", "D": "Hình tròn vàng → Hình chữ nhật xanh → Ngôi sao đỏ."}}, {"num": 20, "q": "Trong phần mềm thiết kế đồ họa Inkscape, khu vực hình chữ nhật có viền nằm giữa vùng làm việc dùng để xác định phạm vi nội dung sẽ được xuất bản hoặc in ấn được gọi là gì?", "opts": {"A": "Thanh trạng thái (Status Bar).", "B": "Hộp công cụ (Tool Box).", "C": "Trang in (Page).", "D": "Bảng màu (Color Palette)."}}, {"num": 21, "q": "Trong Inkscape, phép ghép đối tượng nào trong bảng chọn Path dùng để hợp nhất toàn bộ vùng diện tích của hai hình A và B thành một đối tượng thống nhất duy nhất?", "opts": {"A": "Phép chia (Division).", "B": "Phép hợp (Union).", "C": "Phép giao (Intersection).", "D": "Phép hiệu (Difference)."}}, {"num": 22, "q": "Trong phần mềm Inkscape, lệnh Text → Put on Path có chức năng gì?", "opts": {"A": "Tự động kiểm tra lỗi chính tả cho đoạn văn bản.", "B": "Xóa bỏ hoàn toàn đường dẫn sau khi nhập văn bản.", "C": "Đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn.", "D": "Chuyển đổi toàn bộ văn bản thành hình ảnh điểm ảnh (bitmap)."}}, {"num": 23, "q": "Hành vi tự ý tải một bài thơ của tác giả khác trên mạng, sửa lại vài từ rồi ghi tên tác giả là mình vi phạm quy định nào sau đây?", "opts": {"A": "Tiêu chuẩn nén dữ liệu hình ảnh.", "B": "Giao thức truyền tải siêu văn bản.", "C": "Luật Sở hữu trí tuệ (đạo văn, mạo danh tác giả).", "D": "Quy tắc đặt tên tệp trong hệ điều hành."}}, {"num": 24, "q": "Khi nhận được một tin nhắn SMS từ số lạ thông báo tài khoản ngân hàng sắp bị khóa và kèm đường link yêu cầu đăng nhập gấp để xác thực, đây là dấu hiệu của hình thức tấn công nào?", "opts": {"A": "Lừa đảo đánh cắp thông tin tài khoản (Phishing).", "B": "Bảo trì hệ thống định kì.", "C": "Sao lưu dữ liệu đám mây.", "D": "Cập nhật phần mềm tự động."}}, {"num": 25, "q": "Khi nghi ngờ một tin nhắn thông báo khóa tài khoản ngân hàng là giả mạo, cách xử lí an toàn và chính xác nhất của người dùng là gì?", "opts": {"A": "Chuyển tiếp tin nhắn đó cho nhiều người để nhờ bấm thử.", "B": "Nhập mật khẩu và mã OTP để xác minh chủ tài khoản.", "C": "Bấm ngay vào đường link trong tin nhắn để kiểm tra.", "D": "Liên hệ trực tiếp tổng đài chính thức của ngân hàng để kiểm tra."}}, {"num": 26, "q": "Khi sử dụng hình ảnh trên Internet có gắn giấy phép Creative Commons (CC BY), người dùng cần tuân thủ điều kiện bắt buộc nào sau đây?", "opts": {"A": "Ghi đầy đủ tên tác giả và nguồn dẫn bên dưới ảnh khi sử dụng.", "B": "Phải trả phí bản quyền trực tiếp cho tác giả trước khi tải về.", "C": "Không được phép chia sẻ lại hình ảnh dưới bất kì hình thức nào.", "D": "Phải xóa bỏ toàn bộ thông tin liên quan đến tác giả gốc."}}, {"num": 27, "q": "Tác dụng chính của việc sử dụng xác thực hai yếu tố (2FA) đối với tài khoản trực tuyến là gì?", "opts": {"A": "Giúp tăng tốc độ đường truyền Internet khi tải tệp.", "B": "Miễn phí hoàn toàn phí duy trì tài khoản ngân hàng.", "C": "Bổ sung thêm lớp bảo vệ thứ hai ngoài mật khẩu, ngăn chặn truy cập trái phép.", "D": "Tự động khôi phục các tệp tin đã bị xóa vĩnh viễn."}}, {"num": 28, "q": "Trong Inkscape, điểm neo góc (corner node) thường có biểu tượng hình gì và có đặc điểm nào sau đây?", "opts": {"A": "Hình tam giác, không thể thay đổi vị trí sau khi vẽ.", "B": "Hình tròn, bắt buộc hai đường chỉ hướng luôn thẳng hàng 180 độ.", "C": "Hình ngôi sao, tự động xóa đối tượng khi nhấp chuột vào.", "D": "Hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn."}}], "tf": [{"num": 1, "stem": "Khi làm việc với đối tượng đường và văn bản trong phần mềm Inkscape, xét các phát biểu kỹ thuật sau:", "items": [{"id": "a", "text": "Điểm neo góc (corner node) thường có biểu tượng hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn."}, {"id": "b", "text": "Điểm neo trơn (smooth node) có hai đường chỉ hướng luôn vuông góc với nhau để tạo góc gấp khúc."}, {"id": "c", "text": "Sau khi đặt văn bản theo đường cong, nếu xóa đối tượng đường cong đó thì văn bản vẫn giữ nguyên hình dạng uốn cong ban đầu."}, {"id": "d", "text": "Lệnh Text → Put on Path giúp đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn."}]}, {"num": 2, "stem": "Xét hai đối tượng hình học trong Inkscape: hình tròn A nằm ở lớp dưới và hình vuông B nằm ở lớp trên sao cho hai hình có phần diện tích giao nhau. Đánh giá kết quả các phép ghép đối tượng trong bảng chọn Path:", "items": [{"id": "a", "text": "Phép giao (Intersection) chỉ giữ lại phần diện tích thuộc cả hình A và hình B."}, {"id": "b", "text": "Phép chia (Division) dùng đường viền của hình lớp trên B để chia hình lớp dưới A thành các phần tách biệt."}, {"id": "c", "text": "Phép hiệu (Difference) giữ lại phần diện tích chung (phần giao nhau) của hai hình A và B."}, {"id": "d", "text": "Phép hợp (Union) gộp cả hai hình A và B thành một đối tượng thống nhất duy nhất."}]}], "essay": "Câu 1. (1,0 điểm) Tình huống: Hiện nay, nhiều học sinh sử dụng các công cụ AI tạo sinh (như ChatGPT, Gemini, Copilot...) để giải bài tập về nhà, viết bài luận hoặc tóm tắt tài liệu chỉ trong vài giây. Tuy nhiên, trong một bài kiểm tra môn Lịch sử, một học sinh đã sử dụng AI để tạo bài viết và nộp nguyên văn mà không kiểm tra lại. Kết quả là bài làm bị điểm kém vì chứa nhiều sự kiện sai lệch so với thực tế và bị giáo viên phát hiện là sản phẩm sao chép từ AI.\nBằng kiến thức đã học về Trí tuệ nhân tạo và đạo đức số, em hãy:\na) Đánh giá hệ lụy lâu dài đối với năng lực của người học và môi trường giáo dục nếu tình trạng nộp bài nguyên văn từ AI trở nên phổ biến. (0,5 điểm)\nb) Đề xuất một quy trình (gồm 03 bước cụ thể) để học sinh sử dụng AI làm \"trợ lý học tập\" hiệu quả khi thực hiện một dự án nghiên cứu hoặc bài luận, vừa phát huy sức mạnh công nghệ vừa đảm bảo tính trung thực học thuật. (0,5 điểm)"}, "TIN10-104": {"code": "TIN10-104", "mcq": [{"num": 1, "q": "Đặc điểm cốt lõi nào giúp phân biệt thiết bị thông minh với các thiết bị điện tử thông thường?", "opts": {"A": "Có kích thước nhỏ gọn và sử dụng pin sạc.", "B": "Được sản xuất bằng dây chuyền công nghiệp hiện đại.", "C": "Có khả năng xử lí thông tin, kết nối mạng và hoạt động tự chủ ở mức độ nhất định.", "D": "Có màn hình màu cảm ứng độ phân giải cao."}}, {"num": 2, "q": "Một nhóm học sinh làm dự án học tập chung trên Google Drive để mọi thành viên ở nhà vẫn có thể cùng chỉnh sửa một tệp báo cáo theo thời gian thực. Ưu điểm nổi bật của dịch vụ điện toán đám mây trong tình huống này là gì?", "opts": {"A": "Miễn phí hoàn toàn dung lượng lưu trữ không giới hạn cho mọi người dùng.", "B": "Tự động nâng cấp phần cứng của máy tính cá nhân.", "C": "Truy cập, chia sẻ và cộng tác dữ liệu mọi lúc, mọi nơi trên nhiều thiết bị có mạng.", "D": "Không cần kết nối Internet vẫn cập nhật được dữ liệu chung."}}, {"num": 3, "q": "Để tìm kiếm tài liệu học tập đáng tin cậy phục vụ bài thuyết trình môn Lịch sử trên Internet, cách làm nào sau đây là hiệu quả và khoa học nhất?", "opts": {"A": "Dùng từ khóa thật dài dưới dạng một đoạn văn kể lể cảm xúc.", "B": "Chỉ lấy kết quả quảng cáo đầu tiên xuất hiện trên trang tìm kiếm.", "C": "Sao chép nguyên văn bài đăng từ một trang mạng xã hội không rõ tác giả.", "D": "Sử dụng từ khóa trọng tâm, ưu tiên cổng thông tin điện tử chính thống, thư viện số, học liệu mở có kiểm duyệt."}}, {"num": 4, "q": "Thiết bị nào sau đây là thiết bị thông minh?", "opts": {"A": "Bàn là điện chỉ có núm vặn chỉnh nhiệt độ cơ học.", "B": "Máy tính bỏ túi chỉ có chức năng cộng, trừ, nhân, chia.", "C": "Đồng hồ đeo tay cơ học truyền thống.", "D": "Điện thoại thông minh (Smartphone)."}}, {"num": 5, "q": "Khi sử dụng máy tìm kiếm (như Google), việc đặt cụm từ khóa trong cặp dấu ngoặc kép \"Tin học 10 Kết nối tri thức\" có tác dụng gì?", "opts": {"A": "Chỉ tìm kiếm các tệp định dạng PDF.", "B": "Loại bỏ các trang web chứa cụm từ đó.", "C": "Chỉ tìm các trang web có chứa chính xác toàn bộ cụm từ theo đúng thứ tự.", "D": "Dịch cụm từ đó sang tiếng Anh trước khi tìm kiếm."}}, {"num": 6, "q": "Khi muốn sao chép ảnh từ điện thoại thông minh sang máy tính cá nhân bằng cáp USB, sau khi cắm cáp vào hai thiết bị, người dùng cần chọn chế độ nào trên điện thoại?", "opts": {"A": "Truyền tệp / Truyền ảnh (File Transfer / MTP).", "B": "Chia sẻ mạng qua USB (USB Tethering).", "C": "Chỉ sạc điện thoại (Charging only).", "D": "Chế độ máy bay (Airplane Mode)."}}, {"num": 7, "q": "Phát biểu nào sau đây đúng khi nói về mạng Internet?", "opts": {"A": "Internet chỉ cho phép truyền tải dữ liệu văn bản, không truyền được âm thanh.", "B": "Internet thuộc quyền sở hữu và quản lí độc quyền của một quốc gia.", "C": "Internet là mạng cục bộ chỉ kết nối các máy tính trong một phòng học.", "D": "Internet là mạng toàn cầu kết nối hàng triệu mạng máy tính trên khắp thế giới."}}, {"num": 8, "q": "Hành động nào sau đây thể hiện nghĩa vụ tôn trọng bản quyền khi sử dụng hình ảnh hoặc bài viết trên Internet?", "opts": {"A": "Xóa tên tác giả trên ảnh để đăng lên trang cá nhân của mình.", "B": "Bẻ khóa phần mềm thương mại để chia sẻ miễn phí cho bạn bè.", "C": "Tải phim bản quyền từ trang web lậu để phát hành lại kiếm tiền.", "D": "Ghi rõ nguồn gốc, tên tác giả và tuân thủ điều khoản giấy phép sử dụng."}}, {"num": 9, "q": "Phần mềm độc hại nào thường ngụy trang dưới dạng một phần mềm hữu ích hoặc trò chơi miễn phí để lừa người dùng tự cài đặt vào máy tính, sau đó mở cửa hậu đánh cắp dữ liệu?", "opts": {"A": "Trình duyệt web (Web Browser).", "B": "Tường lửa (Firewall).", "C": "Bộ gõ tiếng Việt.", "D": "Phần mềm gián điệp Trojan."}}, {"num": 10, "q": "Hoạt động nào sau đây không thuộc quá trình xử lí thông tin cơ bản của con người và máy tính?", "opts": {"A": "Biến đổi dữ liệu.", "B": "Lưu trữ dữ liệu.", "C": "Tiếp nhận dữ liệu.", "D": "Tiêu hủy thiết bị lưu trữ."}}, {"num": 11, "q": "Hệ thống tưới tiêu tự động trong nông nghiệp sử dụng các cảm biến độ ẩm gửi dữ liệu qua mạng về bộ điều khiển trung tâm và điện thoại của nông dân là ứng dụng tiêu biểu của công nghệ nào?", "opts": {"A": "Kết nối vạn vật (IoT).", "B": "Hệ quản trị cơ sở dữ liệu quan hệ.", "C": "Đồ họa vectơ (Vector Graphics).", "D": "Mạng ngang hàng nội bộ (P2P)."}}, {"num": 12, "q": "Một tệp video bài giảng có dung lượng 2 GB. Nếu quy đổi theo chuẩn nhị phân trong tin học (1 GB = 1024 MB), dung lượng tệp này bằng bao nhiêu MB?", "opts": {"A": "512 MB.", "B": "2000 MB.", "C": "1024 MB.", "D": "2048 MB."}}, {"num": 13, "q": "Muốn biến đổi một hình chữ nhật vẽ sẵn trong Inkscape thành một hình tam giác bằng cách chỉnh sửa các điểm neo, bước thao tác bắt buộc trước khi dùng công cụ tinh chỉnh điểm neo là gì?", "opts": {"A": "Chọn lệnh Text → Put on Path.", "B": "Chọn lệnh Object → Group để nhóm đối tượng.", "C": "Chọn lệnh File → Export PNG Image.", "D": "Chọn lệnh Path → Object to Path để chuyển hình khối thành đối tượng đường."}}, {"num": 14, "q": "Trong bảng thiết lập màu của Inkscape, thông số Opacity (hoặc kênh Alpha A) biểu thị điều gì?", "opts": {"A": "Độ dày của nét viền tính theo milimét.", "B": "Độ mờ đục (mức độ trong suốt) của đối tượng.", "C": "Độ sáng tối của màn hình máy tính.", "D": "Góc xoay của đối tượng theo chiều kim đồng hồ."}}, {"num": 15, "q": "Trong Inkscape, bạn An vẽ lần lượt ba đối tượng: đầu tiên vẽ hình chữ nhật màu xanh, tiếp theo vẽ hình tròn màu vàng chồng lên, cuối cùng vẽ ngôi sao màu đỏ chồng lên hai hình trên. Thứ tự xếp lớp từ dưới lên trên của các đối tượng là gì?", "opts": {"A": "Hình tròn vàng → Hình chữ nhật xanh → Ngôi sao đỏ.", "B": "Hình chữ nhật xanh → Hình tròn vàng → Ngôi sao đỏ.", "C": "Ngôi sao đỏ → Hình tròn vàng → Hình chữ nhật xanh.", "D": "Tất cả các đối tượng nằm trên cùng một mặt phẳng không có thứ tự lớp."}}, {"num": 16, "q": "Trong phần mềm Inkscape, công cụ nào sau đây được dùng để vẽ các đối tượng tự do dạng đường (gồm các đoạn thẳng hoặc đoạn cong nối tiếp nhau)?", "opts": {"A": "Công cụ Rectangle (vẽ hình chữ nhật).", "B": "Công cụ Pen (vẽ đường Bezier và đoạn thẳng).", "C": "Công cụ Text (tạo đối tượng văn bản).", "D": "Công cụ Star (vẽ hình sao và đa giác)."}}, {"num": 17, "q": "Trong hộp thoại Fill and Stroke của phần mềm Inkscape, thẻ Stroke style dùng để thiết lập thuộc tính nào cho đối tượng?", "opts": {"A": "Màu tô bên trong đối tượng.", "B": "Màu sắc của đường viền.", "C": "Hiệu ứng đổ bóng 3D cho văn bản.", "D": "Độ dày, kiểu nét vẽ (liền, đứt đoạn) của đường viền."}}, {"num": 18, "q": "Để tạo hình mặt trăng lưỡi liềm từ hai hình tròn đặt chồng lệch nhau (hình tròn lớp trên che một phần hình tròn lớp dưới), trong bảng chọn Path của Inkscape em cần chọn phép ghép nào?", "opts": {"A": "Intersection (Giao).", "B": "Union (Hợp).", "C": "Difference (Hiệu).", "D": "Exclusion (Loại trừ phần giao)."}}, {"num": 19, "q": "Ưu điểm nổi bật của hình ảnh đồ họa vectơ so với hình ảnh đồ họa điểm ảnh (bitmap) là gì?", "opts": {"A": "Thể hiện chi tiết màu sắc tự nhiên của ảnh chụp phong cảnh chân thực hơn.", "B": "Dung lượng tệp luôn lớn hơn gấp nhiều lần so với ảnh chụp thông thường.", "C": "Có thể phóng to hoặc thu nhỏ tùy ý mà hình ảnh vẫn sắc nét, không bị vỡ hạt.", "D": "Chỉ hiển thị được hai màu đen và trắng."}}, {"num": 20, "q": "Trong phần mềm thiết kế đồ họa Inkscape, khu vực hình chữ nhật có viền nằm giữa vùng làm việc dùng để xác định phạm vi nội dung sẽ được xuất bản hoặc in ấn được gọi là gì?", "opts": {"A": "Trang in (Page).", "B": "Hộp công cụ (Tool Box).", "C": "Thanh trạng thái (Status Bar).", "D": "Bảng màu (Color Palette)."}}, {"num": 21, "q": "Khi sử dụng hình ảnh trên Internet có gắn giấy phép Creative Commons (CC BY), người dùng cần tuân thủ điều kiện bắt buộc nào sau đây?", "opts": {"A": "Phải xóa bỏ toàn bộ thông tin liên quan đến tác giả gốc.", "B": "Phải trả phí bản quyền trực tiếp cho tác giả trước khi tải về.", "C": "Không được phép chia sẻ lại hình ảnh dưới bất kì hình thức nào.", "D": "Ghi đầy đủ tên tác giả và nguồn dẫn bên dưới ảnh khi sử dụng."}}, {"num": 22, "q": "Trong phần mềm Inkscape, lệnh Text → Put on Path có chức năng gì?", "opts": {"A": "Tự động kiểm tra lỗi chính tả cho đoạn văn bản.", "B": "Đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn.", "C": "Chuyển đổi toàn bộ văn bản thành hình ảnh điểm ảnh (bitmap).", "D": "Xóa bỏ hoàn toàn đường dẫn sau khi nhập văn bản."}}, {"num": 23, "q": "Khi nhận được một tin nhắn SMS từ số lạ thông báo tài khoản ngân hàng sắp bị khóa và kèm đường link yêu cầu đăng nhập gấp để xác thực, đây là dấu hiệu của hình thức tấn công nào?", "opts": {"A": "Sao lưu dữ liệu đám mây.", "B": "Cập nhật phần mềm tự động.", "C": "Lừa đảo đánh cắp thông tin tài khoản (Phishing).", "D": "Bảo trì hệ thống định kì."}}, {"num": 24, "q": "Trong Inkscape, điểm neo góc (corner node) thường có biểu tượng hình gì và có đặc điểm nào sau đây?", "opts": {"A": "Hình tròn, bắt buộc hai đường chỉ hướng luôn thẳng hàng 180 độ.", "B": "Hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn.", "C": "Hình tam giác, không thể thay đổi vị trí sau khi vẽ.", "D": "Hình ngôi sao, tự động xóa đối tượng khi nhấp chuột vào."}}, {"num": 25, "q": "Tác dụng chính của việc sử dụng xác thực hai yếu tố (2FA) đối với tài khoản trực tuyến là gì?", "opts": {"A": "Miễn phí hoàn toàn phí duy trì tài khoản ngân hàng.", "B": "Giúp tăng tốc độ đường truyền Internet khi tải tệp.", "C": "Bổ sung thêm lớp bảo vệ thứ hai ngoài mật khẩu, ngăn chặn truy cập trái phép.", "D": "Tự động khôi phục các tệp tin đã bị xóa vĩnh viễn."}}, {"num": 26, "q": "Hành vi tự ý tải một bài thơ của tác giả khác trên mạng, sửa lại vài từ rồi ghi tên tác giả là mình vi phạm quy định nào sau đây?", "opts": {"A": "Quy tắc đặt tên tệp trong hệ điều hành.", "B": "Tiêu chuẩn nén dữ liệu hình ảnh.", "C": "Luật Sở hữu trí tuệ (đạo văn, mạo danh tác giả).", "D": "Giao thức truyền tải siêu văn bản."}}, {"num": 27, "q": "Trong Inkscape, phép ghép đối tượng nào trong bảng chọn Path dùng để hợp nhất toàn bộ vùng diện tích của hai hình A và B thành một đối tượng thống nhất duy nhất?", "opts": {"A": "Phép giao (Intersection).", "B": "Phép hiệu (Difference).", "C": "Phép chia (Division).", "D": "Phép hợp (Union)."}}, {"num": 28, "q": "Khi nghi ngờ một tin nhắn thông báo khóa tài khoản ngân hàng là giả mạo, cách xử lí an toàn và chính xác nhất của người dùng là gì?", "opts": {"A": "Bấm ngay vào đường link trong tin nhắn để kiểm tra.", "B": "Chuyển tiếp tin nhắn đó cho nhiều người để nhờ bấm thử.", "C": "Liên hệ trực tiếp tổng đài chính thức của ngân hàng để kiểm tra.", "D": "Nhập mật khẩu và mã OTP để xác minh chủ tài khoản."}}], "tf": [{"num": 1, "stem": "Khi làm việc với đối tượng đường và văn bản trong phần mềm Inkscape, xét các phát biểu kỹ thuật sau:", "items": [{"id": "a", "text": "Điểm neo trơn (smooth node) có hai đường chỉ hướng luôn vuông góc với nhau để tạo góc gấp khúc."}, {"id": "b", "text": "Điểm neo góc (corner node) thường có biểu tượng hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn."}, {"id": "c", "text": "Lệnh Text → Put on Path giúp đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn."}, {"id": "d", "text": "Sau khi đặt văn bản theo đường cong, nếu xóa đối tượng đường cong đó thì văn bản vẫn giữ nguyên hình dạng uốn cong ban đầu."}]}, {"num": 2, "stem": "Xét hai đối tượng hình học trong Inkscape: hình tròn A nằm ở lớp dưới và hình vuông B nằm ở lớp trên sao cho hai hình có phần diện tích giao nhau. Đánh giá kết quả các phép ghép đối tượng trong bảng chọn Path:", "items": [{"id": "a", "text": "Phép hợp (Union) gộp cả hai hình A và B thành một đối tượng thống nhất duy nhất."}, {"id": "b", "text": "Phép hiệu (Difference) giữ lại phần diện tích chung (phần giao nhau) của hai hình A và B."}, {"id": "c", "text": "Phép giao (Intersection) chỉ giữ lại phần diện tích thuộc cả hình A và hình B."}, {"id": "d", "text": "Phép chia (Division) dùng đường viền của hình lớp trên B để chia hình lớp dưới A thành các phần tách biệt."}]}], "essay": "Câu 1. (1,0 điểm) Tình huống: Hiện nay, nhiều học sinh sử dụng các công cụ AI tạo sinh (như ChatGPT, Gemini, Copilot...) để giải bài tập về nhà, viết bài luận hoặc tóm tắt tài liệu chỉ trong vài giây. Tuy nhiên, trong một bài kiểm tra môn Lịch sử, một học sinh đã sử dụng AI để tạo bài viết và nộp nguyên văn mà không kiểm tra lại. Kết quả là bài làm bị điểm kém vì chứa nhiều sự kiện sai lệch so với thực tế và bị giáo viên phát hiện là sản phẩm sao chép từ AI.\nBằng kiến thức đã học về Trí tuệ nhân tạo và đạo đức số, em hãy:\na) Đánh giá hệ lụy lâu dài đối với năng lực của người học và môi trường giáo dục nếu tình trạng nộp bài nguyên văn từ AI trở nên phổ biến. (0,5 điểm)\nb) Đề xuất một quy trình (gồm 03 bước cụ thể) để học sinh sử dụng AI làm \"trợ lý học tập\" hiệu quả khi thực hiện một dự án nghiên cứu hoặc bài luận, vừa phát huy sức mạnh công nghệ vừa đảm bảo tính trung thực học thuật. (0,5 điểm)"}, "TIN10-105": {"code": "TIN10-105", "mcq": [{"num": 1, "q": "Hệ thống tưới tiêu tự động trong nông nghiệp sử dụng các cảm biến độ ẩm gửi dữ liệu qua mạng về bộ điều khiển trung tâm và điện thoại của nông dân là ứng dụng tiêu biểu của công nghệ nào?", "opts": {"A": "Hệ quản trị cơ sở dữ liệu quan hệ.", "B": "Mạng ngang hàng nội bộ (P2P).", "C": "Đồ họa vectơ (Vector Graphics).", "D": "Kết nối vạn vật (IoT)."}}, {"num": 2, "q": "Một tệp video bài giảng có dung lượng 2 GB. Nếu quy đổi theo chuẩn nhị phân trong tin học (1 GB = 1024 MB), dung lượng tệp này bằng bao nhiêu MB?", "opts": {"A": "512 MB.", "B": "1024 MB.", "C": "2048 MB.", "D": "2000 MB."}}, {"num": 3, "q": "Hoạt động nào sau đây không thuộc quá trình xử lí thông tin cơ bản của con người và máy tính?", "opts": {"A": "Tiêu hủy thiết bị lưu trữ.", "B": "Tiếp nhận dữ liệu.", "C": "Lưu trữ dữ liệu.", "D": "Biến đổi dữ liệu."}}, {"num": 4, "q": "Phần mềm độc hại nào thường ngụy trang dưới dạng một phần mềm hữu ích hoặc trò chơi miễn phí để lừa người dùng tự cài đặt vào máy tính, sau đó mở cửa hậu đánh cắp dữ liệu?", "opts": {"A": "Phần mềm gián điệp Trojan.", "B": "Bộ gõ tiếng Việt.", "C": "Tường lửa (Firewall).", "D": "Trình duyệt web (Web Browser)."}}, {"num": 5, "q": "Hành động nào sau đây thể hiện nghĩa vụ tôn trọng bản quyền khi sử dụng hình ảnh hoặc bài viết trên Internet?", "opts": {"A": "Xóa tên tác giả trên ảnh để đăng lên trang cá nhân của mình.", "B": "Bẻ khóa phần mềm thương mại để chia sẻ miễn phí cho bạn bè.", "C": "Ghi rõ nguồn gốc, tên tác giả và tuân thủ điều khoản giấy phép sử dụng.", "D": "Tải phim bản quyền từ trang web lậu để phát hành lại kiếm tiền."}}, {"num": 6, "q": "Đặc điểm cốt lõi nào giúp phân biệt thiết bị thông minh với các thiết bị điện tử thông thường?", "opts": {"A": "Có kích thước nhỏ gọn và sử dụng pin sạc.", "B": "Có màn hình màu cảm ứng độ phân giải cao.", "C": "Có khả năng xử lí thông tin, kết nối mạng và hoạt động tự chủ ở mức độ nhất định.", "D": "Được sản xuất bằng dây chuyền công nghiệp hiện đại."}}, {"num": 7, "q": "Một nhóm học sinh làm dự án học tập chung trên Google Drive để mọi thành viên ở nhà vẫn có thể cùng chỉnh sửa một tệp báo cáo theo thời gian thực. Ưu điểm nổi bật của dịch vụ điện toán đám mây trong tình huống này là gì?", "opts": {"A": "Truy cập, chia sẻ và cộng tác dữ liệu mọi lúc, mọi nơi trên nhiều thiết bị có mạng.", "B": "Tự động nâng cấp phần cứng của máy tính cá nhân.", "C": "Miễn phí hoàn toàn dung lượng lưu trữ không giới hạn cho mọi người dùng.", "D": "Không cần kết nối Internet vẫn cập nhật được dữ liệu chung."}}, {"num": 8, "q": "Phát biểu nào sau đây đúng khi nói về mạng Internet?", "opts": {"A": "Internet chỉ cho phép truyền tải dữ liệu văn bản, không truyền được âm thanh.", "B": "Internet là mạng cục bộ chỉ kết nối các máy tính trong một phòng học.", "C": "Internet thuộc quyền sở hữu và quản lí độc quyền của một quốc gia.", "D": "Internet là mạng toàn cầu kết nối hàng triệu mạng máy tính trên khắp thế giới."}}, {"num": 9, "q": "Khi sử dụng máy tìm kiếm (như Google), việc đặt cụm từ khóa trong cặp dấu ngoặc kép \"Tin học 10 Kết nối tri thức\" có tác dụng gì?", "opts": {"A": "Loại bỏ các trang web chứa cụm từ đó.", "B": "Chỉ tìm các trang web có chứa chính xác toàn bộ cụm từ theo đúng thứ tự.", "C": "Dịch cụm từ đó sang tiếng Anh trước khi tìm kiếm.", "D": "Chỉ tìm kiếm các tệp định dạng PDF."}}, {"num": 10, "q": "Để tìm kiếm tài liệu học tập đáng tin cậy phục vụ bài thuyết trình môn Lịch sử trên Internet, cách làm nào sau đây là hiệu quả và khoa học nhất?", "opts": {"A": "Dùng từ khóa thật dài dưới dạng một đoạn văn kể lể cảm xúc.", "B": "Chỉ lấy kết quả quảng cáo đầu tiên xuất hiện trên trang tìm kiếm.", "C": "Sử dụng từ khóa trọng tâm, ưu tiên cổng thông tin điện tử chính thống, thư viện số, học liệu mở có kiểm duyệt.", "D": "Sao chép nguyên văn bài đăng từ một trang mạng xã hội không rõ tác giả."}}, {"num": 11, "q": "Khi muốn sao chép ảnh từ điện thoại thông minh sang máy tính cá nhân bằng cáp USB, sau khi cắm cáp vào hai thiết bị, người dùng cần chọn chế độ nào trên điện thoại?", "opts": {"A": "Chế độ máy bay (Airplane Mode).", "B": "Truyền tệp / Truyền ảnh (File Transfer / MTP).", "C": "Chia sẻ mạng qua USB (USB Tethering).", "D": "Chỉ sạc điện thoại (Charging only)."}}, {"num": 12, "q": "Thiết bị nào sau đây là thiết bị thông minh?", "opts": {"A": "Bàn là điện chỉ có núm vặn chỉnh nhiệt độ cơ học.", "B": "Máy tính bỏ túi chỉ có chức năng cộng, trừ, nhân, chia.", "C": "Điện thoại thông minh (Smartphone).", "D": "Đồng hồ đeo tay cơ học truyền thống."}}, {"num": 13, "q": "Để tạo hình mặt trăng lưỡi liềm từ hai hình tròn đặt chồng lệch nhau (hình tròn lớp trên che một phần hình tròn lớp dưới), trong bảng chọn Path của Inkscape em cần chọn phép ghép nào?", "opts": {"A": "Union (Hợp).", "B": "Exclusion (Loại trừ phần giao).", "C": "Difference (Hiệu).", "D": "Intersection (Giao)."}}, {"num": 14, "q": "Trong phần mềm thiết kế đồ họa Inkscape, khu vực hình chữ nhật có viền nằm giữa vùng làm việc dùng để xác định phạm vi nội dung sẽ được xuất bản hoặc in ấn được gọi là gì?", "opts": {"A": "Hộp công cụ (Tool Box).", "B": "Bảng màu (Color Palette).", "C": "Thanh trạng thái (Status Bar).", "D": "Trang in (Page)."}}, {"num": 15, "q": "Trong hộp thoại Fill and Stroke của phần mềm Inkscape, thẻ Stroke style dùng để thiết lập thuộc tính nào cho đối tượng?", "opts": {"A": "Màu sắc của đường viền.", "B": "Màu tô bên trong đối tượng.", "C": "Độ dày, kiểu nét vẽ (liền, đứt đoạn) của đường viền.", "D": "Hiệu ứng đổ bóng 3D cho văn bản."}}, {"num": 16, "q": "Trong Inkscape, bạn An vẽ lần lượt ba đối tượng: đầu tiên vẽ hình chữ nhật màu xanh, tiếp theo vẽ hình tròn màu vàng chồng lên, cuối cùng vẽ ngôi sao màu đỏ chồng lên hai hình trên. Thứ tự xếp lớp từ dưới lên trên của các đối tượng là gì?", "opts": {"A": "Ngôi sao đỏ → Hình tròn vàng → Hình chữ nhật xanh.", "B": "Hình tròn vàng → Hình chữ nhật xanh → Ngôi sao đỏ.", "C": "Tất cả các đối tượng nằm trên cùng một mặt phẳng không có thứ tự lớp.", "D": "Hình chữ nhật xanh → Hình tròn vàng → Ngôi sao đỏ."}}, {"num": 17, "q": "Ưu điểm nổi bật của hình ảnh đồ họa vectơ so với hình ảnh đồ họa điểm ảnh (bitmap) là gì?", "opts": {"A": "Dung lượng tệp luôn lớn hơn gấp nhiều lần so với ảnh chụp thông thường.", "B": "Thể hiện chi tiết màu sắc tự nhiên của ảnh chụp phong cảnh chân thực hơn.", "C": "Chỉ hiển thị được hai màu đen và trắng.", "D": "Có thể phóng to hoặc thu nhỏ tùy ý mà hình ảnh vẫn sắc nét, không bị vỡ hạt."}}, {"num": 18, "q": "Muốn biến đổi một hình chữ nhật vẽ sẵn trong Inkscape thành một hình tam giác bằng cách chỉnh sửa các điểm neo, bước thao tác bắt buộc trước khi dùng công cụ tinh chỉnh điểm neo là gì?", "opts": {"A": "Chọn lệnh File → Export PNG Image.", "B": "Chọn lệnh Path → Object to Path để chuyển hình khối thành đối tượng đường.", "C": "Chọn lệnh Object → Group để nhóm đối tượng.", "D": "Chọn lệnh Text → Put on Path."}}, {"num": 19, "q": "Trong bảng thiết lập màu của Inkscape, thông số Opacity (hoặc kênh Alpha A) biểu thị điều gì?", "opts": {"A": "Góc xoay của đối tượng theo chiều kim đồng hồ.", "B": "Độ mờ đục (mức độ trong suốt) của đối tượng.", "C": "Độ dày của nét viền tính theo milimét.", "D": "Độ sáng tối của màn hình máy tính."}}, {"num": 20, "q": "Trong phần mềm Inkscape, công cụ nào sau đây được dùng để vẽ các đối tượng tự do dạng đường (gồm các đoạn thẳng hoặc đoạn cong nối tiếp nhau)?", "opts": {"A": "Công cụ Text (tạo đối tượng văn bản).", "B": "Công cụ Star (vẽ hình sao và đa giác).", "C": "Công cụ Rectangle (vẽ hình chữ nhật).", "D": "Công cụ Pen (vẽ đường Bezier và đoạn thẳng)."}}, {"num": 21, "q": "Tác dụng chính của việc sử dụng xác thực hai yếu tố (2FA) đối với tài khoản trực tuyến là gì?", "opts": {"A": "Tự động khôi phục các tệp tin đã bị xóa vĩnh viễn.", "B": "Miễn phí hoàn toàn phí duy trì tài khoản ngân hàng.", "C": "Giúp tăng tốc độ đường truyền Internet khi tải tệp.", "D": "Bổ sung thêm lớp bảo vệ thứ hai ngoài mật khẩu, ngăn chặn truy cập trái phép."}}, {"num": 22, "q": "Trong phần mềm Inkscape, lệnh Text → Put on Path có chức năng gì?", "opts": {"A": "Tự động kiểm tra lỗi chính tả cho đoạn văn bản.", "B": "Chuyển đổi toàn bộ văn bản thành hình ảnh điểm ảnh (bitmap).", "C": "Xóa bỏ hoàn toàn đường dẫn sau khi nhập văn bản.", "D": "Đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn."}}, {"num": 23, "q": "Trong Inkscape, phép ghép đối tượng nào trong bảng chọn Path dùng để hợp nhất toàn bộ vùng diện tích của hai hình A và B thành một đối tượng thống nhất duy nhất?", "opts": {"A": "Phép chia (Division).", "B": "Phép hiệu (Difference).", "C": "Phép giao (Intersection).", "D": "Phép hợp (Union)."}}, {"num": 24, "q": "Hành vi tự ý tải một bài thơ của tác giả khác trên mạng, sửa lại vài từ rồi ghi tên tác giả là mình vi phạm quy định nào sau đây?", "opts": {"A": "Giao thức truyền tải siêu văn bản.", "B": "Tiêu chuẩn nén dữ liệu hình ảnh.", "C": "Quy tắc đặt tên tệp trong hệ điều hành.", "D": "Luật Sở hữu trí tuệ (đạo văn, mạo danh tác giả)."}}, {"num": 25, "q": "Khi nghi ngờ một tin nhắn thông báo khóa tài khoản ngân hàng là giả mạo, cách xử lí an toàn và chính xác nhất của người dùng là gì?", "opts": {"A": "Liên hệ trực tiếp tổng đài chính thức của ngân hàng để kiểm tra.", "B": "Chuyển tiếp tin nhắn đó cho nhiều người để nhờ bấm thử.", "C": "Nhập mật khẩu và mã OTP để xác minh chủ tài khoản.", "D": "Bấm ngay vào đường link trong tin nhắn để kiểm tra."}}, {"num": 26, "q": "Trong Inkscape, điểm neo góc (corner node) thường có biểu tượng hình gì và có đặc điểm nào sau đây?", "opts": {"A": "Hình tam giác, không thể thay đổi vị trí sau khi vẽ.", "B": "Hình ngôi sao, tự động xóa đối tượng khi nhấp chuột vào.", "C": "Hình tròn, bắt buộc hai đường chỉ hướng luôn thẳng hàng 180 độ.", "D": "Hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn."}}, {"num": 27, "q": "Khi nhận được một tin nhắn SMS từ số lạ thông báo tài khoản ngân hàng sắp bị khóa và kèm đường link yêu cầu đăng nhập gấp để xác thực, đây là dấu hiệu của hình thức tấn công nào?", "opts": {"A": "Bảo trì hệ thống định kì.", "B": "Lừa đảo đánh cắp thông tin tài khoản (Phishing).", "C": "Cập nhật phần mềm tự động.", "D": "Sao lưu dữ liệu đám mây."}}, {"num": 28, "q": "Khi sử dụng hình ảnh trên Internet có gắn giấy phép Creative Commons (CC BY), người dùng cần tuân thủ điều kiện bắt buộc nào sau đây?", "opts": {"A": "Ghi đầy đủ tên tác giả và nguồn dẫn bên dưới ảnh khi sử dụng.", "B": "Không được phép chia sẻ lại hình ảnh dưới bất kì hình thức nào.", "C": "Phải trả phí bản quyền trực tiếp cho tác giả trước khi tải về.", "D": "Phải xóa bỏ toàn bộ thông tin liên quan đến tác giả gốc."}}], "tf": [{"num": 1, "stem": "Khi làm việc với đối tượng đường và văn bản trong phần mềm Inkscape, xét các phát biểu kỹ thuật sau:", "items": [{"id": "a", "text": "Điểm neo trơn (smooth node) có hai đường chỉ hướng luôn vuông góc với nhau để tạo góc gấp khúc."}, {"id": "b", "text": "Sau khi đặt văn bản theo đường cong, nếu xóa đối tượng đường cong đó thì văn bản vẫn giữ nguyên hình dạng uốn cong ban đầu."}, {"id": "c", "text": "Lệnh Text → Put on Path giúp đặt một dòng văn bản chạy uốn lượn theo hình dạng của một đối tượng đường đã chọn."}, {"id": "d", "text": "Điểm neo góc (corner node) thường có biểu tượng hình thoi, cho phép hai đoạn nối tại đó tạo thành góc nhọn."}]}, {"num": 2, "stem": "Xét hai đối tượng hình học trong Inkscape: hình tròn A nằm ở lớp dưới và hình vuông B nằm ở lớp trên sao cho hai hình có phần diện tích giao nhau. Đánh giá kết quả các phép ghép đối tượng trong bảng chọn Path:", "items": [{"id": "a", "text": "Phép hợp (Union) gộp cả hai hình A và B thành một đối tượng thống nhất duy nhất."}, {"id": "b", "text": "Phép chia (Division) dùng đường viền của hình lớp trên B để chia hình lớp dưới A thành các phần tách biệt."}, {"id": "c", "text": "Phép giao (Intersection) chỉ giữ lại phần diện tích thuộc cả hình A và hình B."}, {"id": "d", "text": "Phép hiệu (Difference) giữ lại phần diện tích chung (phần giao nhau) của hai hình A và B."}]}], "essay": "Câu 1. (1,0 điểm) Tình huống: Hiện nay, nhiều học sinh sử dụng các công cụ AI tạo sinh (như ChatGPT, Gemini, Copilot...) để giải bài tập về nhà, viết bài luận hoặc tóm tắt tài liệu chỉ trong vài giây. Tuy nhiên, trong một bài kiểm tra môn Lịch sử, một học sinh đã sử dụng AI để tạo bài viết và nộp nguyên văn mà không kiểm tra lại. Kết quả là bài làm bị điểm kém vì chứa nhiều sự kiện sai lệch so với thực tế và bị giáo viên phát hiện là sản phẩm sao chép từ AI.\nBằng kiến thức đã học về Trí tuệ nhân tạo và đạo đức số, em hãy:\na) Đánh giá hệ lụy lâu dài đối với năng lực của người học và môi trường giáo dục nếu tình trạng nộp bài nguyên văn từ AI trở nên phổ biến. (0,5 điểm)\nb) Đề xuất một quy trình (gồm 03 bước cụ thể) để học sinh sử dụng AI làm \"trợ lý học tập\" hiệu quả khi thực hiện một dự án nghiên cứu hoặc bài luận, vừa phát huy sức mạnh công nghệ vừa đảm bảo tính trung thực học thuật. (0,5 điểm)"}};
+
+  // STATE
+  let classesData = {};
+  let currentStudent = null;
+  let currentExam = null;
+  let allSteps = []; // 0..27: MCQ 1..28, 28..29: TF 1..2, 30: Essay 1
+  let currentStepIdx = 0;
+
+  let answersMcq = {};   // { "1": "A", ... }
+  let answersTf = {};    // { "1": { "a": "Đ", "b": "S" }, ... }
+  let answerEssay = "";
+  let flaggedSteps = new Set();
+
+  let remainingSec = 45 * 60;
+  let timerInterval = null;
+  let syncTimeout = null;
+  let violationCount = 0;
+  let maxViolations = 3;
+  let examActive = false;
+  let adminPassCache = "";
+
+  function getClientToken() {
+    let tk = localStorage.getItem("btx_client_token");
+    if (!tk) {
+      tk = "TK_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("btx_client_token", tk);
+    }
+    return tk;
+  }
+
+  // Khởi tạo dữ liệu lớp
+  async function initApp() {
+    const selClass = document.getElementById("selectClass");
+    if (!APPS_SCRIPT_URL) {
+      classesData = FALLBACK_CLASSES;
+      populateClasses();
+      showLobbyAlert("info", "Chế độ xem trước (Chưa gắn link Google Apps Script). Dùng mã ca thi: TIN10HK1");
+      return;
+    }
+    try {
+      const res = await fetch(APPS_SCRIPT_URL + "?action=init");
+      const data = await res.json();
+      if (data.ok) {
+        classesData = data.classes;
+        maxViolations = data.maxViolations || 3;
+        populateClasses();
+        if (!data.isOpen) {
+          showLobbyAlert("error", "Phòng thi hiện đang KHÓA. Vui lòng đợi giáo viên mở đề.");
+        }
+      }
+    } catch (e) {
+      classesData = FALLBACK_CLASSES;
+      populateClasses();
+      showLobbyAlert("error", "Không kết nối được máy chủ Google Sheets. Đang dùng dữ liệu dự phòng.");
+    }
+  }
+
+  function populateClasses() {
+    const sel = document.getElementById("selectClass");
+    sel.innerHTML = '<option value="">-- Chọn lớp --</option>';
+    Object.keys(classesData).sort().forEach(lop => {
+      const opt = document.createElement("option");
+      opt.value = lop;
+      opt.textContent = lop + " (" + classesData[lop].length + " HS)";
+      sel.appendChild(opt);
+    });
+  }
+
+  function onClassChange() {
+    const lop = document.getElementById("selectClass").value;
+    const selStu = document.getElementById("selectStudent");
+    selStu.innerHTML = '<option value="">-- Chọn họ và tên của em --</option>';
+    if (!lop || !classesData[lop]) return;
+    classesData[lop].forEach((stu, i) => {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = (i + 1) + ". " + stu.name + (stu.id ? " (" + stu.id + ")" : "");
+      selStu.appendChild(opt);
+    });
+  }
+
+  function showLobbyAlert(type, msg) {
+    const el = document.getElementById("lobbyAlert");
+    el.className = "alert " + type;
+    el.textContent = msg;
+  }
+
+  function requestFullScreenSafe() {
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+  }
+
+  // BẮT ĐẦU LÀM BÀI
+  async function startExam() {
+    const lop = document.getElementById("selectClass").value;
+    const stuIdx = document.getElementById("selectStudent").value;
+    const examPass = document.getElementById("inputExamPass").value.trim();
+
+    if (!lop || stuIdx === "") {
+      showLobbyAlert("error", "Vui lòng chọn đầy đủ Lớp và Họ tên của em!");
+      return;
+    }
+    if (!examPass) {
+      showLobbyAlert("error", "Vui lòng nhập Mã ca thi do giáo viên cung cấp!");
+      return;
+    }
+
+    const stu = classesData[lop][Number(stuIdx)];
+    const token = getClientToken();
+    const btn = document.getElementById("btnStartExam");
+    btn.disabled = true;
+    btn.textContent = "Đang xác thực & tải đề...";
+
+    requestFullScreenSafe();
+
+    if (!APPS_SCRIPT_URL) {
+      if (examPass.toUpperCase() !== "TIN10HK1") {
+        btn.disabled = false;
+        btn.textContent = "BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)";
+        showLobbyAlert("error", "Mã ca thi thử nghiệm là: TIN10HK1");
+        return;
+      }
+      currentStudent = { lop, ...stu };
+      currentExam = FALLBACK_EXAMS[stu.examCode];
+      remainingSec = 45 * 60;
+      enterExamUI();
+      return;
+    }
+
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "startExam",
+          lop: lop,
+          maHS: stu.id,
+          hoTen: stu.name,
+          examCode: stu.examCode,
+          examPass: examPass,
+          clientToken: token
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        btn.disabled = false;
+        btn.textContent = "BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)";
+        showLobbyAlert("error", data.error || "Không thể vào phòng thi.");
+        return;
+      }
+
+      currentStudent = { lop, ...stu };
+      currentExam = data.exam;
+      remainingSec = data.remainingSec;
+      violationCount = data.violations || 0;
+      answersMcq = data.savedMcq || {};
+      answersTf = data.savedTf || {};
+      answerEssay = data.savedEssay || "";
+
+      enterExamUI();
+      if (data.resumed) {
+        showViolationWarning("Đã khôi phục bài làm trước đó của em! Tiếp tục làm phần thời gian còn lại.");
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = "BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)";
+      showLobbyAlert("error", "Lỗi kết nối máy chủ: " + err.message);
+    }
+  }
+
+  function enterExamUI() {
+    // Build step list (28 MCQ + 2 TF + 1 Essay = 31 items)
+    allSteps = [];
+    currentExam.mcq.forEach(q => allSteps.push({ type: "mcq", data: q }));
+    currentExam.tf.forEach(q => allSteps.push({ type: "tf", data: q }));
+    allSteps.push({ type: "essay", data: currentExam.essay });
+
+    document.getElementById("viewLobby").classList.remove("active");
+    document.getElementById("viewExam").classList.add("active");
+    document.getElementById("headerExamMeta").style.display = "block";
+    document.getElementById("studentPill").style.display = "flex";
+
+    document.getElementById("headerExamTitle").textContent =
+      "KIỂM TRA HỌC KÌ I – TIN HỌC 10 (MÃ ĐỀ: " + currentExam.code + ")";
+    document.getElementById("pillName").textContent = currentStudent.name;
+    document.getElementById("pillClass").textContent = currentStudent.lop;
+    updateViolationHeader();
+
+    examActive = true;
+    setupAntiCheatListeners();
+    buildPalette();
+    renderStep(0);
+    startCountdown();
+  }
+
+  // CHỐNG CHUYỂN TAB & THOÁT TOÀN MÀN HÌNH
+  function setupAntiCheatListeners() {
+    document.addEventListener("visibilitychange", () => {
+      if (examActive && document.hidden) {
+        recordViolation("Chuyển sang tab hoặc cửa sổ khác");
+      }
+    });
+    window.addEventListener("blur", () => {
+      if (examActive) {
+        recordViolation("Mất tiêu điểm cửa sổ bài thi (mở ứng dụng ngoài)");
+      }
+    });
+    document.addEventListener("fullscreenchange", () => {
+      if (examActive && !document.fullscreenElement) {
+        recordViolation("Thoát chế độ Toàn màn hình");
+      }
+    });
+  }
+
+  let lastViolationTs = 0;
+  function recordViolation(reason) {
+    const now = Date.now();
+    if (now - lastViolationTs < 3000) return; // Tránh đếm đúp trong 3 giây
+    lastViolationTs = now;
+
+    violationCount++;
+    updateViolationHeader();
+    showViolationWarning(
+      "⚠️ CẢNH BÁO VI PHẠM LẦN " + violationCount + ": " + reason +
+      "! Hành vi này đã được ghi vào báo cáo gửi giáo viên."
+    );
+    syncToServer(reason);
+  }
+
+  function updateViolationHeader() {
+    document.getElementById("violationCounterHeader").innerHTML =
+      "Cảnh báo chuyển tab: <b style='color:" + (violationCount > 0 ? "#fca5a5" : "#86efac") + "'>" + violationCount + "</b>";
+  }
+
+  function showViolationWarning(msg) {
+    const b = document.getElementById("violationBanner");
+    b.textContent = msg;
+    b.style.display = "block";
+    setTimeout(() => { b.style.display = "none"; }, 6000);
+  }
+
+  // ĐẾM NGƯỢC 45 PHÚT
+  function startCountdown() {
+    updateTimerDisplay();
+    timerInterval = setInterval(() => {
+      remainingSec--;
+      updateTimerDisplay();
+      if (remainingSec <= 0) {
+        clearInterval(timerInterval);
+        alert("Đã hết 45 phút làm bài! Hệ thống tự động thu bài của em.");
+        submitExamFinal();
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(Math.max(0, remainingSec) / 60);
+    const s = Math.max(0, remainingSec) % 60;
+    const el = document.getElementById("timerDisplay");
+    el.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    if (remainingSec <= 300) el.classList.add("danger");
+  }
+
+  // RENDER CÂU HỎI HIỆN TẠI
+  function renderStep(idx) {
+    currentStepIdx = idx;
+    const step = allSteps[idx];
+    const badge = document.getElementById("sectionBadge");
+    const qBox = document.getElementById("questionBox");
+    const ansArea = document.getElementById("answerArea");
+
+    if (step.type === "mcq") {
+      const q = step.data;
+      badge.textContent = "PHẦN I. TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN (Câu " + q.num + " / 28)";
+      qBox.innerHTML = "<strong class='q-label'>Câu " + q.num + ".</strong> " + escapeHtml(q.q);
+
+      const chosen = answersMcq[String(q.num)] || "";
+      let html = '<div class="options-list">';
+      ["A", "B", "C", "D"].forEach(letter => {
+        if (!q.opts[letter]) return;
+        const isSel = chosen === letter;
+        html += `
+          <div class="option-item ${isSel ? 'selected' : ''}" onclick="selectMcq('${q.num}', '${letter}')">
+            <div class="option-radio"></div>
+            <div><b>${letter}.</b> ${escapeHtml(q.opts[letter])}</div>
+          </div>
+        `;
+      });
+      html += "</div>";
+      ansArea.innerHTML = html;
+    } else if (step.type === "tf") {
+      const q = step.data;
+      badge.textContent = "PHẦN II. TRẮC NGHIỆM ĐÚNG – SAI (Câu " + q.num + " / 2)";
+      qBox.innerHTML = "<strong class='q-label'>Câu " + q.num + ".</strong> " + escapeHtml(q.stem);
+
+      const curTf = answersTf[String(q.num)] || {};
+      let html = `
+        <table class="tf-table">
+          <thead>
+            <tr>
+              <th style="width:74%;">Nội dung phát biểu</th>
+              <th style="width:26%;">Lựa chọn (Đúng / Sai)</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+      q.items.forEach(it => {
+        const val = curTf[it.id] || "";
+        html += `
+          <tr>
+            <td><b>${it.id})</b> ${escapeHtml(it.text)}</td>
+            <td>
+              <div class="tf-choice">
+                <button class="tf-btn ${val === 'Đ' ? 'active-d' : ''}" onclick="selectTf('${q.num}', '${it.id}', 'Đ')">Đúng</button>
+                <button class="tf-btn ${val === 'S' ? 'active-s' : ''}" onclick="selectTf('${q.num}', '${it.id}', 'S')">Sai</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+      html += "</tbody></table>";
+      ansArea.innerHTML = html;
+    } else {
+      badge.textContent = "B. PHẦN TỰ LUẬN (1,0 ĐIỂM)";
+      qBox.innerHTML = "<strong class='q-label'>Câu 1 (Tự luận).</strong>\n" + escapeHtml(step.data);
+      ansArea.innerHTML = `
+        <label style="display:block; font-size:13.5px; font-weight:700; margin-bottom:6px; color:var(--primary);">
+          Bài làm tự luận của em (Hệ thống tự động lưu khi gõ):
+        </label>
+        <textarea id="essayInput" class="essay-area" placeholder="Nhập câu trả lời ý a) và ý b) tại đây..." oninput="onEssayInput(this.value)">${escapeHtml(answerEssay)}</textarea>
+      `;
+    }
+
+    // Update flag button & nav buttons
+    const flagBtn = document.getElementById("btnFlag");
+    if (flaggedSteps.has(idx)) {
+      flagBtn.classList.add("flagged");
+      flagBtn.textContent = "★ Đã đánh dấu xem lại";
+    } else {
+      flagBtn.classList.remove("flagged");
+      flagBtn.textContent = "★ Đánh dấu xem lại";
+    }
+
+    document.getElementById("btnPrev").disabled = idx === 0;
+    document.getElementById("btnNext").disabled = idx === allSteps.length - 1;
+    updatePaletteUI();
+  }
+
+  function selectMcq(qNum, letter) {
+    answersMcq[String(qNum)] = letter;
+    renderStep(currentStepIdx);
+    scheduleSync();
+  }
+
+  function selectTf(qNum, itemId, val) {
+    const key = String(qNum);
+    if (!answersTf[key]) answersTf[key] = {};
+    answersTf[key][itemId] = val;
+    renderStep(currentStepIdx);
+    scheduleSync();
+  }
+
+  function onEssayInput(val) {
+    answerEssay = val;
+    updatePaletteUI();
+    scheduleSync();
+  }
+
+  function clearCurrentAnswer() {
+    const step = allSteps[currentStepIdx];
+    if (step.type === "mcq") {
+      delete answersMcq[String(step.data.num)];
+    } else if (step.type === "tf") {
+      delete answersTf[String(step.data.num)];
+    } else {
+      answerEssay = "";
+    }
+    renderStep(currentStepIdx);
+    scheduleSync();
+  }
+
+  function toggleFlag() {
+    if (flaggedSteps.has(currentStepIdx)) flaggedSteps.delete(currentStepIdx);
+    else flaggedSteps.add(currentStepIdx);
+    renderStep(currentStepIdx);
+  }
+
+  function goStep(delta) {
+    const next = currentStepIdx + delta;
+    if (next >= 0 && next < allSteps.length) renderStep(next);
+  }
+
+  // BẢNG TIẾN ĐỘ BÊN PHẢI
+  function buildPalette() {
+    const g1 = document.getElementById("gridP1");
+    const g2 = document.getElementById("gridP2");
+    const g3 = document.getElementById("gridP3");
+    g1.innerHTML = ""; g2.innerHTML = ""; g3.innerHTML = "";
+
+    allSteps.forEach((step, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "q-num-btn";
+      btn.id = "palBtn_" + idx;
+      btn.onclick = () => renderStep(idx);
+
+      if (step.type === "mcq") {
+        btn.textContent = step.data.num;
+        g1.appendChild(btn);
+      } else if (step.type === "tf") {
+        btn.textContent = "ĐS" + step.data.num;
+        g2.appendChild(btn);
+      } else {
+        btn.textContent = "TL1";
+        g3.appendChild(btn);
+      }
+    });
+  }
+
+  function isStepAnswered(idx) {
+    const step = allSteps[idx];
+    if (step.type === "mcq") return Boolean(answersMcq[String(step.data.num)]);
+    if (step.type === "tf") {
+      const obj = answersTf[String(step.data.num)] || {};
+      return Object.keys(obj).length > 0;
+    }
+    return answerEssay.trim().length > 0;
+  }
+
+  function updatePaletteUI() {
+    let doneCount = 0;
+    allSteps.forEach((_, idx) => {
+      const btn = document.getElementById("palBtn_" + idx);
+      if (!btn) return;
+      const done = isStepAnswered(idx);
+      if (done) doneCount++;
+
+      btn.className = "q-num-btn";
+      if (done) btn.classList.add("answered");
+      if (flaggedSteps.has(idx)) btn.classList.add("flagged");
+      if (idx === currentStepIdx) btn.classList.add("current");
+    });
+
+    document.getElementById("statDone").textContent = doneCount + " / " + allSteps.length;
+    document.getElementById("statLeft").textContent = (allSteps.length - doneCount);
+    document.getElementById("statFlag").textContent = flaggedSteps.size;
+  }
+
+  // ĐỒNG BỘ LÊN GOOGLE SHEETS
+  function scheduleSync() {
+    document.getElementById("saveStatusText").textContent = "Đang lưu nháp...";
+    clearTimeout(syncTimeout);
+    syncTimeout = setTimeout(() => syncToServer(null), 1200);
+  }
+
+  async function syncToServer(violationLog) {
+    if (!APPS_SCRIPT_URL || !currentStudent) {
+      document.getElementById("saveStatusText").textContent = "Đã lưu trên trình duyệt";
+      return;
+    }
+    try {
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "syncProgress",
+          lop: currentStudent.lop,
+          hoTen: currentStudent.name,
+          clientToken: getClientToken(),
+          mcq: answersMcq,
+          tf: answersTf,
+          essay: answerEssay,
+          violationLog: violationLog
+        })
+      });
+      document.getElementById("saveStatusText").textContent = "Đã đồng bộ máy chủ ✓";
+    } catch (e) {
+      document.getElementById("saveStatusText").textContent = "Lưu tạm (Mất mạng)";
+    }
+  }
+
+  // NỘP BÀI
+  function confirmSubmit() {
+    let unanswered = 0;
+    allSteps.forEach((_, idx) => { if (!isStepAnswered(idx)) unanswered++; });
+    const msg = unanswered > 0
+      ? `Em vẫn còn ${unanswered} câu chưa làm. Em có chắc chắn muốn NỘP BÀI ngay bây giờ không?`
+      : "Em đã hoàn thành tất cả các câu. Xác nhận NỘP BÀI?";
+    if (confirm(msg)) {
+      submitExamFinal();
+    }
+  }
+
+  async function submitExamFinal() {
+    examActive = false;
+    clearInterval(timerInterval);
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+
+    if (!APPS_SCRIPT_URL) {
+      showResultScreen(0, 0, 0);
+      return;
+    }
+
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "submitExam",
+          lop: currentStudent.lop,
+          hoTen: currentStudent.name,
+          clientToken: getClientToken(),
+          mcq: answersMcq,
+          tf: answersTf,
+          essay: answerEssay
+        })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        showResultScreen(data.p1Score, data.p2Score, data.tnScore);
+      } else {
+        alert("Lỗi khi nộp bài: " + data.error);
+      }
+    } catch (e) {
+      alert("Lỗi mạng khi nộp bài, vui lòng giữ nguyên màn hình và báo giáo viên!");
+    }
+  }
+
+  function showResultScreen(p1, p2, tn) {
+    document.getElementById("viewExam").classList.remove("active");
+    document.getElementById("viewResult").classList.add("active");
+    document.getElementById("headerExamMeta").style.display = "none";
+
+    document.getElementById("resName").textContent = currentStudent.name;
+    document.getElementById("resClass").textContent = currentStudent.lop;
+    document.getElementById("resCode").textContent = currentExam.code;
+    document.getElementById("resP1").textContent = p1;
+    document.getElementById("resP2").textContent = p2;
+    document.getElementById("resTN").textContent = tn;
+    document.getElementById("resViolations").textContent = violationCount + " lần";
+  }
+
+  // =========================================================================
+  // QUẢN TRỊ GIÁO VIÊN
+  // =========================================================================
+  function toggleAdminView() {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.getElementById("viewAdmin").classList.add("active");
+  }
+
+  function closeAdminView() {
+    document.getElementById("viewAdmin").classList.remove("active");
+    if (examActive) document.getElementById("viewExam").classList.add("active");
+    else document.getElementById("viewLobby").classList.add("active");
+  }
+
+  async function loadAdminDashboard() {
+    const pass = document.getElementById("inputAdminPass").value || adminPassCache;
+    if (!APPS_SCRIPT_URL) {
+      alert("Vui lòng gắn đường link APPS_SCRIPT_URL vào file index.html để kết nối dữ liệu Google Sheets!");
+      return;
+    }
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "adminAuth", adminPass: pass })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      alert(data.error);
+      return;
+    }
+    adminPassCache = pass;
+    document.getElementById("adminLoginBox").style.display = "none";
+    document.getElementById("adminDashboard").style.display = "block";
+    renderAdminData(data.config, data.attempts);
+  }
+
+  async function saveAdminConfig() {
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "adminUpdateConfig",
+        adminPass: adminPassCache,
+        trangThaiMo: document.getElementById("cfgStatus").value,
+        maCaThi: document.getElementById("cfgPass").value,
+        thoiGianPhut: document.getElementById("cfgTime").value
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      alert("Đã cập nhật cấu hình ca thi!");
+      renderAdminData(data.config, data.attempts);
+    }
+  }
+
+  async function deleteStudentAttempt(lop, hoTen) {
+    if (!confirm(`Xóa lượt thi của học sinh ${hoTen} (${lop}) để em đó vào làm lại từ đầu?`)) return;
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "adminDeleteAttempt",
+        adminPass: adminPassCache,
+        lop: lop,
+        hoTen: hoTen
+      })
+    });
+    const data = await res.json();
+    if (data.ok) renderAdminData(data.config, data.attempts);
+  }
+
+  async function gradeEssayPrompt(lop, hoTen, currentScore) {
+    const val = prompt(`Nhập điểm Tự luận (0 đến 1.0) cho học sinh ${hoTen}:`, currentScore || "0.75");
+    if (val === null) return;
+    const num = parseFloat(val.replace(",", "."));
+    if (isNaN(num) || num < 0 || num > 1) {
+      alert("Điểm tự luận phải nằm trong khoảng 0 đến 1.0!");
+      return;
+    }
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "adminGradeEssay",
+        adminPass: adminPassCache,
+        lop: lop,
+        hoTen: hoTen,
+        diemTL: num
+      })
+    });
+    const data = await res.json();
+    if (data.ok) renderAdminData(data.config, data.attempts);
+  }
+
+  function renderAdminData(cfg, attempts) {
+    document.getElementById("cfgStatus").value = String(cfg.Trang_Thai_Mo || "MO").toUpperCase();
+    document.getElementById("cfgPass").value = cfg.Ma_Ca_Thi || "";
+    document.getElementById("cfgTime").value = cfg.Thoi_Gian_Phut || 45;
+
+    const tbody = document.getElementById("adminTableBody");
+    tbody.innerHTML = "";
+    attempts.forEach(a => {
+      const tr = document.createElement("tr");
+      const statusBadge = a.trangThai === "DA_NOP"
+        ? '<span class="badge badge-ok">Đã nộp</span>'
+        : '<span class="badge badge-warn">Đang làm</span>';
+      const vioBadge = a.viPham > 0
+        ? `<span class="badge badge-danger" title="${escapeHtml(a.nhatKy)}">${a.viPham} lần</span>`
+        : '<span class="badge badge-ok">0</span>';
+
+      tr.innerHTML = `
+        <td><b>${escapeHtml(a.lop)}</b></td>
+        <td>${escapeHtml(a.hoTen)}</td>
+        <td>${escapeHtml(a.maDe)}</td>
+        <td>${statusBadge}</td>
+        <td style="font-size:11.5px;">Vào: ${a.batDau}<br>Nộp: ${a.nopBai || '-'}</td>
+        <td><b>${a.diemTN}</b></td>
+        <td><b>${a.diemTL !== "" ? a.diemTL : "-"}</b></td>
+        <td style="color:var(--primary); font-weight:700;">${a.tongDiem !== "" ? a.tongDiem : a.diemTN}</td>
+        <td>${vioBadge}</td>
+        <td>
+          <button class="btn-nav" style="padding:4px 8px; font-size:11.5px;" onclick="alert(${JSON.stringify(a.baiTL || '(Chưa viết tự luận)')})">Xem TL</button>
+          <button class="btn-nav" style="padding:4px 8px; font-size:11.5px;" onclick="gradeEssayPrompt('${a.lop}', '${a.hoTen}', '${a.diemTL}')">Chấm TL</button>
+          <button class="btn-nav" style="padding:4px 8px; font-size:11.5px; color:#dc2626;" onclick="deleteStudentAttempt('${a.lop}', '${a.hoTen}')">Xóa lượt</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  initApp();
+</script>
+</body>
+</html>
