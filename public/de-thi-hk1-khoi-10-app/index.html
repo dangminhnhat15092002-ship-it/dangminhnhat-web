@@ -642,7 +642,7 @@
           </ul>
         </div>
 
-        <button id="btnStartExam" class="btn-primary" onclick="startExam()">BẮT ĐẦU LÀM BÀI (TOÀN MÀN HÌNH)</button>
+        <button id="btnStartExam" class="btn-primary" onclick="startExam()" disabled>ĐANG KIỂM TRA CA THI...</button>
       </div>
     </div>
   </div>
@@ -857,7 +857,9 @@
     if (!APPS_SCRIPT_URL) {
       classesData = FALLBACK_CLASSES;
       populateClasses();
-      showLobbyAlert("info", "Chế độ xem trước (Chưa gắn link Google Apps Script). Dùng mã ca thi: TIN10HK1");
+      examSessionOpen = false;
+      updateStartButton();
+      showLobbyAlert("error", "Chưa kết nối máy chủ ca thi. Không thể bắt đầu bài thi.");
       return;
     }
     try {
@@ -1415,6 +1417,7 @@
     examActive = false;
     clearInterval(timerInterval);
     clearTimeout(syncTimeout);
+    document.getElementById("fullscreenLockOverlay").classList.remove("active");
     const msg = data.error || (data.locked ? "Bài thi đã bị khóa." : "Lượt thi đã kết thúc.");
     alert(msg);
     if (data.timeUp || data.alreadySubmitted || data.forceStop && !data.locked) {
@@ -1483,6 +1486,8 @@
   }
 
   function showResultScreen(p1, p2, tn) {
+    document.getElementById("fullscreenLockOverlay").classList.remove("active");
+    document.body.classList.remove("exam-no-select");
     document.getElementById("viewExam").classList.remove("active");
     document.getElementById("viewResult").classList.add("active");
     document.getElementById("headerExamMeta").style.display = "none";
