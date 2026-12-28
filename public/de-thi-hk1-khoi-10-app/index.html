@@ -915,6 +915,7 @@
       }
       currentStudent = { lop, ...stu };
       currentExam = FALLBACK_EXAMS[stu.examCode];
+      currentStepIdx = 0;
       remainingSec = 45 * 60;
       enterExamUI();
       return;
@@ -944,6 +945,7 @@
 
       currentStudent = { lop, ...stu };
       currentExam = data.exam;
+      currentStepIdx = Math.max(0, Math.min(30, Number(data.currentStep || 1) - 1));
       currentAttemptId = data.attemptId || "";
       remainingSec = data.remainingSec;
       violationCount = data.violations || 0;
@@ -984,7 +986,7 @@
     examActive = true;
     setupAntiCheatListeners();
     buildPalette();
-    renderStep(0);
+    renderStep(currentStepIdx || 0);
     startCountdown();
   }
 
