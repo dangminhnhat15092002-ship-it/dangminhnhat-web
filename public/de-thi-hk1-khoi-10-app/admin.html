@@ -55,12 +55,13 @@ async function deleteAttempt(id,name,lop){if(!id){toast("Thiếu Attempt_ID; kh�
 let rosterParsed=[];
 function parseRosterText(raw){
  const lines=String(raw||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[];
- for(const line of lines){
-  if(/^stt\b|^số\s*tt\b/i.test(line))continue;
+ for(let line of lines){
+  line=line.replace(/^\|/,"").replace(/\|$/,"").trim();
+  if(!line||/^[-:|\s]+$/.test(line)||/^(stt|số\s*tt|số thứ tự)\b/i.test(line))continue;
   const cells=line.split(/\t|\s{2,}|\s*\|\s*/).map(x=>x.trim()).filter(Boolean);
   let stt="",name="";
   if(cells.length>=2&&/^\d+$/.test(cells[0])){stt=cells[0];name=cells.slice(1).join(" ")}
-  else{const m=line.match(/^(\d+)\s*[.)-]?\s+(.+)$/);if(m){stt=m[1];name=m[2].trim()}else{name=line;stt=String(out.length+1)}}
+  else{const m=line.match(/^(\d+)\s*[.)-]?\s+(.+)$/);if(m){stt=m[1];name=m[2].replace(/\|/g," ").trim()}else{name=line.replace(/\|/g," ").trim();stt=String(out.length+1)}}
   if(name)out.push({stt:Number(stt)||out.length+1,name:name.replace(/\s+/g," ").trim()});
  }
  return out;
