@@ -12,6 +12,19 @@
 <div class="clock"><div><small>ĐỒNG HỒ CA THI GIÁO VIÊN</small><div id="sessionLabel" style="font-weight:800;margin-top:4px">Chưa bắt đầu</div></div><strong id="sessionClock">--:--</strong><div><small>THỜI LƯỢNG GV / HS</small><div id="durations" style="font-weight:700;margin-top:4px">50 / 45 phút</div></div></div>
 <div class="grid"><div class="panel stat"><span>TỔNG LƯỢT ĐÃ VÀO</span><strong id="kTotal">0</strong><small class="muted">Số lượt trong dữ liệu</small></div><div class="panel stat"><span>ĐANG TRỰC TUYẾN</span><strong id="kOnline">0</strong><small class="muted">Heartbeat gần đây</small></div><div class="panel stat"><span>ĐÃ NỘP BÀI</span><strong id="kSubmitted">0</strong><small class="muted">Đã hoàn tất</small></div><div class="panel stat"><span>KHÓA / NGOẠI TUYẾN</span><strong id="kOther">0</strong><small class="muted">Cần kiểm tra</small></div></div>
 <section class="panel controls"><h2>CẤU HÌNH VÀ ĐIỀU KHIỂN CA THI</h2><div class="controlgrid"><div class="field"><label>MÃ CA THI</label><input id="cfgCode" placeholder="Ví dụ: TIN10HK1"></div><div class="field"><label>THỜI GIAN GV (PHÚT)</label><input id="cfgTeacher" type="number" min="1" max="240" value="50"></div><div class="field"><label>THỜI GIAN HS (PHÚT)</label><input id="cfgStudent" type="number" min="1" max="240" value="45"></div><div class="field"><label>SỐ LẦN VI PHẠM TỐI ĐA</label><input id="cfgViolations" type="number" min="0" max="30" value="3"></div><button class="btn soft" onclick="saveConfig()">Lưu cấu hình</button></div><div class="actions"><button class="btn success" onclick="startSession()">▶ Bắt đầu ca thi</button><button class="btn danger" onclick="stopSession()">■ Kết thúc ca thi</button><button class="btn outline" onclick="refreshNow()">↻ Cập nhật ngay</button></div><p class="muted">Đồng hồ chung của giáo viên chạy theo thời lượng đã cài. Mỗi học sinh có thời gian riêng tính từ lúc vào thi, nhưng không vượt quá thời điểm kết thúc ca.</p></section>
+<section class="panel controls" id="rosterManager" style="margin-bottom:16px">
+<h2>QUẢN LÝ DANH SÁCH HỌC SINH</h2>
+<p class="muted" style="margin:-5px 0 12px">Dán danh sách gồm 2 cột STT và Họ tên. Dữ liệu sẽ được đồng bộ vào Google Sheet <b>DanhSach_HS</b> theo đúng lớp và mã ca thi.</p>
+<div class="controlgrid" style="grid-template-columns:1fr 1fr auto">
+<div class="field"><label>LỚP</label><input id="rosterClass" placeholder="Ví dụ: 10A17" maxlength="20"></div>
+<div class="field"><label>MÃ CA THI</label><input id="rosterCode" placeholder="Ví dụ: T3281226" maxlength="40"></div>
+<button class="btn soft" type="button" onclick="previewRoster()">Kiểm tra danh sách</button>
+</div>
+<div class="field"><label>DANH SÁCH 2 CỘT (STT – HỌ VÀ TÊN)</label><textarea id="rosterInput" rows="8" placeholder="1&#9;Nguyễn Văn A&#10;2&#9;Trần Thị B&#10;3&#9;Lê Văn C" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:13px/1.6 ui-monospace,monospace;resize:vertical"></textarea></div>
+<div id="rosterPreview" class="muted" style="margin:8px 0">Chưa có dữ liệu xem trước.</div>
+<div class="actions"><button class="btn primary" id="rosterSaveBtn" type="button" onclick="saveRoster()" disabled>⇧ Cập nhật lên Google Sheet</button><button class="btn outline" type="button" onclick="clearRosterInput()">Xóa nội dung</button></div>
+<p class="muted" style="margin-top:10px">Lưu ý: chỉ thay danh sách của đúng lớp + mã ca thi đã chọn; không xóa lớp/ca khác. Không cho phép ghi đè nếu ca đang mở hoặc lớp/ca đã có lượt làm bài.</p>
+</section>
 <section class="panel tablebox"><div class="tablehead"><div><h2>Danh sách thí sinh và tiến độ</h2><div id="updatedAt" class="muted">Chưa đồng bộ</div></div><div class="filters"><input id="searchBox" placeholder="Tìm tên / lớp..." oninput="renderTable()"><select id="classFilter" onchange="renderTable()"><option value="">Tất cả lớp</option></select><select id="statusFilter" onchange="renderTable()"><option value="">Tất cả trạng thái</option><option value="online">Đang trực tuyến</option><option value="offline">Ngoại tuyến</option><option value="locked">Đang khóa</option><option value="submitted">Đã nộp</option></select></div></div><div class="scroll"><table><thead><tr><th>Lớp / Học sinh</th><th>Mã đề</th><th>Trạng thái</th><th>Tiến độ</th><th>Hoạt động gần nhất</th><th>Vi phạm</th><th>Điểm TN</th><th>Điểm TL</th><th>Tổng</th><th>Thao tác</th></tr></thead><tbody id="attemptRows"><tr><td colspan="10" class="empty">Đang tải...</td></tr></tbody></table></div><div class="foot">Tự động cập nhật mỗi 8 giây. Trực tuyến được xác định theo lần đồng bộ gần nhất từ thiết bị học sinh.</div></section>
 </section></main><div id="toast" class="toast hidden"></div>
 <script>
@@ -39,5 +52,38 @@ function viewEssay(id){const a=byId(id),v=pick(a,"baiTL","Bai_Tu_Luan","essay","
 async function gradeEssay(id,old){if(!id){toast("Thiếu mã lượt thi.");return}const v=prompt("Nhập điểm tự luận (0–1,0):",old);if(v===null)return;const n=Number(v.replace(",","."));if(!Number.isFinite(n)||n<0||n>1){toast("Điểm phải từ 0 đến 1,0.");return}try{apply(await call("adminGradeEssay",{attemptId:id,diemTL:n}));toast("Đã lưu điểm tự luận.")}catch(e){toast(e.message)}}
 async function toggleLock(id,locked){if(!id){toast("Thiếu Attempt_ID; không thao tác theo tên để tránh nhầm học sinh.");return}if(!confirm(locked?"Mở khóa lượt thi này?":"Tạm khóa lượt thi này?"))return;try{apply(await call(locked?"adminUnlockAttempt":"adminLockAttempt",{attemptId:id}));toast("Đã cập nhật khóa bài.")}catch(e){toast(e.message)}}
 async function deleteAttempt(id,name,lop){if(!id){toast("Thiếu Attempt_ID; không thể xóa an toàn.");return}if(!confirm("Xóa chính xác lượt thi của "+name+" ("+lop+")? Không thể hoàn tác."))return;try{apply(await call("adminDeleteAttempt",{attemptId:id}));toast("Đã xóa lượt thi.")}catch(e){toast(e.message)}}
+let rosterParsed=[];
+function parseRosterText(raw){
+ const lines=String(raw||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out=[];
+ for(const line of lines){
+  if(/^stt\b|^số\s*tt\b/i.test(line))continue;
+  const cells=line.split(/\t|\s{2,}|\s*\|\s*/).map(x=>x.trim()).filter(Boolean);
+  let stt="",name="";
+  if(cells.length>=2&&/^\d+$/.test(cells[0])){stt=cells[0];name=cells.slice(1).join(" ")}
+  else{const m=line.match(/^(\d+)\s*[.)-]?\s+(.+)$/);if(m){stt=m[1];name=m[2].trim()}else{name=line;stt=String(out.length+1)}}
+  if(name)out.push({stt:Number(stt)||out.length+1,name:name.replace(/\s+/g," ").trim()});
+ }
+ return out;
+}
+function previewRoster(){
+ const lop=$("rosterClass").value.trim(),code=$("rosterCode").value.trim().toUpperCase();
+ rosterParsed=parseRosterText($("rosterInput").value);
+ const names=rosterParsed.map(x=>x.name.toLocaleLowerCase("vi")),dup=names.filter((n,i)=>names.indexOf(n)!==i);
+ const ok=Boolean(lop&&code&&rosterParsed.length&&!dup.length);$("rosterSaveBtn").disabled=!ok;
+ if(!lop||!code){$("rosterPreview").innerHTML='<span style="color:#b45309">Vui lòng nhập lớp và mã ca thi.</span>';return}
+ if(!rosterParsed.length){$("rosterPreview").innerHTML='<span style="color:#b45309">Chưa đọc được danh sách. Hãy dán dữ liệu theo 2 cột STT và Họ tên.</span>';return}
+ if(dup.length){$("rosterPreview").innerHTML='<span style="color:#dc2626">Phát hiện họ tên trùng. Vui lòng kiểm tra trước khi cập nhật.</span>';return}
+ $("rosterPreview").innerHTML='<b style="color:#15803d">Đã đọc '+rosterParsed.length+' học sinh.</b> Lớp <b>'+esc(lop.toUpperCase())+'</b> · Mã ca <b>'+esc(code)+'</b><div style="max-height:190px;overflow:auto;margin-top:8px;border:1px solid #e2e8f0;border-radius:8px"><table style="min-width:0;width:100%"><thead><tr><th>STT</th><th>Họ và tên</th></tr></thead><tbody>'+rosterParsed.map(x=>'<tr><td>'+x.stt+'</td><td>'+esc(x.name)+'</td></tr>').join("")+'</tbody></table></div>';
+}
+async function saveRoster(){
+ previewRoster();if($("rosterSaveBtn").disabled)return;
+ const lop=$("rosterClass").value.trim().toUpperCase(),maCaThi=$("rosterCode").value.trim().toUpperCase();
+ if(!confirm("Cập nhật "+rosterParsed.length+" học sinh cho lớp "+lop+" / ca "+maCaThi+" lên Google Sheet? Danh sách cũ của đúng lớp và ca này sẽ được thay thế."))return;
+ $("rosterSaveBtn").disabled=true;$("rosterSaveBtn").textContent="Đang đồng bộ…";
+ try{const d=await call("adminImportStudents",{lop,maCaThi,students:rosterParsed});apply(d);toast("Đã cập nhật "+rosterParsed.length+" học sinh lên Google Sheet.");$("rosterPreview").innerHTML='<b style="color:#15803d">Đồng bộ thành công: '+rosterParsed.length+' học sinh.</b>'}
+ catch(e){toast(e.message);$("rosterSaveBtn").disabled=false}
+ finally{$("rosterSaveBtn").textContent="⇧ Cập nhật lên Google Sheet"}
+}
+function clearRosterInput(){$("rosterInput").value="";rosterParsed=[];$("rosterPreview").textContent="Chưa có dữ liệu xem trước.";$("rosterSaveBtn").disabled=true}
 function logout(){password="";if(poller)clearInterval(poller);poller=null;$("dashboard").classList.add("hidden");$("loginView").classList.remove("hidden");$("adminPass").value="";$("topRight").textContent="Giám sát trực tuyến"}
 </script></body></html>
