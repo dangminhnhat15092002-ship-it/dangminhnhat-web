@@ -88,7 +88,7 @@ async function saveRoster(){
  const lop=$("rosterClass").value.trim().toUpperCase(),maCaThi=$("rosterCode").value.trim().toUpperCase();
  if(!confirm("Cập nhật "+rosterParsed.length+" học sinh cho lớp "+lop+" / ca "+maCaThi+" lên Google Sheet? Danh sách cũ của đúng lớp và ca này sẽ được thay thế."))return;
  $("rosterSaveBtn").disabled=true;$("rosterSaveBtn").textContent="Đang đồng bộ…";
- try{const d=await call("adminImportStudents",{lop,maCaThi,students:rosterParsed});apply(d);toast("Đã cập nhật "+rosterParsed.length+" học sinh lên Google Sheet.");$("rosterPreview").innerHTML='<b style="color:#15803d">Đồng bộ thành công: '+rosterParsed.length+' học sinh.</b>'}
+ try{const d=await call("adminImportStudents",{lop,maCaThi,students:rosterParsed});apply(d);toast("Đã cập nhật "+rosterParsed.length+" học sinh lên Google Sheet.");$("rosterPreview").innerHTML='<b style="color:#15803d">Đồng bộ thành công: '+rosterParsed.length+' học sinh.</b>';closeRosterModal()}
  catch(e){toast(e.message);$("rosterSaveBtn").disabled=false}
  finally{$("rosterSaveBtn").textContent="⇧ Cập nhật lên Google Sheet"}
 }
