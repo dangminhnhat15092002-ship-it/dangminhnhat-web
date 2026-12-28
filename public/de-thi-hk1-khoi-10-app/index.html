@@ -32,23 +32,29 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
-      min-height: 100vh;
+      min-height: 100vh;\n      min-height: 100dvh;
     }
 
-    /* TOP HEADER */
+    /* HEADER: bỏ thanh thương hiệu xanh; chỉ giữ thông tin giờ thi khi vào bài */
     .topbar {
-      background: var(--primary);
-      color: #fff;
-      padding: 10px 20px;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 50;
+      min-height: 0;
     }
+    .topbar .brand { display: none !important; }
+    .topbar:has(#headerExamMeta[style*="display:none"]) { display: none; }
+    .exam-meta h1 { color: var(--text); }
+    .exam-meta .timer-line { color: var(--muted); }
+    .student-pill { background: #f1f5f9; color: var(--text); }
     .brand {
       display: flex;
       align-items: center;
@@ -128,20 +134,29 @@
 
     /* LOGIN / LOBBY CARD */
     .lobby-wrap {
+      width: 100%;
       max-width: 540px;
-      margin: 32px auto;
-      padding: 0 16px 96px;
+      margin: 20px auto;
+      padding: 0 16px calc(24px + env(safe-area-inset-bottom));
     }
+    /* Nút nằm trong thẻ đăng nhập, theo luồng nội dung; không fixed ra ngoài màn hình */
     #btnStartExam {
-      position: fixed;
-      left: 50%;
-      bottom: max(12px, env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      width: min(508px, calc(100vw - 32px));
-      z-index: 120;
-      box-shadow: 0 8px 28px rgba(15,23,42,.24);
+      position: static;
+      display: block;
+      width: 100%;
+      max-width: none;
+      margin: 18px 0 0;
+      transform: none;
+      z-index: auto;
+      box-shadow: 0 5px 16px rgba(15,23,42,.16);
+      scroll-margin-bottom: 24px;
     }
     #btnStartExam:disabled { opacity: .88; }
+    @media (max-width: 600px) {
+      .lobby-wrap { margin: 12px auto; padding-left: 12px; padding-right: 12px; }
+      .card { padding: 18px; }
+      #btnStartExam { min-height: 48px; }
+    }
     body.exam-no-select, body.exam-no-select * { user-select: none !important; -webkit-user-select: none !important; }
     body.exam-no-select input, body.exam-no-select textarea { user-select: text !important; -webkit-user-select: text !important; }
     .fullscreen-lock-overlay {
@@ -573,10 +588,6 @@
 
   <!-- TOP NAVIGATION -->
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">BTX</div>
-      <span>BTX ONLINE</span>
-    </div>
     <div class="exam-meta" id="headerExamMeta" style="display:none;">
       <h1 id="headerExamTitle">KIỂM TRA HỌC KÌ I – MÔN: TIN HỌC 10</h1>
       <div class="timer-line">
@@ -629,7 +640,7 @@
 
         <div class="form-group">
           <label>3. Nhập Mã ca thi (Giáo viên đọc tại lớp)</label>
-          <input type="text" id="inputExamPass" class="form-control" placeholder="Ví dụ: TIN10HK1" autocomplete="off" />
+          <input type="text" id="inputExamPass" class="form-control" placeholder="Ví dụ: T3281226" autocomplete="off" />
         </div>
 
         <div class="rules-box">
