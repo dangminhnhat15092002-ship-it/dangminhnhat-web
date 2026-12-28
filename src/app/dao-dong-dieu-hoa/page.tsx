@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 type Tab = "spring" | "pendulum" | "circle";
 type Spring = { A:number; omega:number; phi:number; m:number; k:number };
@@ -162,7 +163,7 @@ export default function HarmonicMotionPage() {
   const subtitle=tab==="spring"?"Kéo thả trực tiếp khối vật m sang trái hoặc phải để thay đổi biên độ A và pha ban đầu φ.":tab==="pendulum"?"Kéo quả cầu m theo cung tròn để chỉnh góc lệch ban đầu α₀ hoặc kéo ra/vào để đổi chiều dài dây l.":"Kéo đầu vector quay trên đường tròn để chỉnh pha ban đầu φ và biên độ A.";
   const labels=tab==="circle"?["Li độ x","Vận tốc v","Gia tốc a","Pha tức thời","Chu kỳ T","Tần số f"]:tab==="pendulum"?["Góc lệch θ","Vận tốc v","Gia tốc tiếp tuyến","Động năng Wđ","Thế năng Wt","Cơ năng W"]:["Li độ x","Vận tốc v","Gia tốc a","Động năng Wđ","Thế năng Wt","Cơ năng W"];
 
-  const onPointer=(e:React.PointerEvent<HTMLCanvasElement>)=>{
+  const onPointer=(e:ReactPointerEvent<HTMLCanvasElement>)=>{
     if(e.type==="pointerdown"){e.currentTarget.setPointerCapture(e.pointerId);dragRef.current=true;setDragging(true);}
     if(e.type==="pointerup"||e.type==="pointercancel"){dragRef.current=false;setDragging(false);return;}
     if(!dragRef.current)return;
