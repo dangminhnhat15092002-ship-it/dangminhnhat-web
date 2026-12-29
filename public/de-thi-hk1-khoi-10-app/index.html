@@ -794,10 +794,7 @@
       <div class="card" style="text-align:center; padding:36px 24px;">
         <div style="font-size:48px; margin-bottom:12px;">✓</div>
         <h2 style="color:var(--green); margin-bottom:8px;">ĐÃ NỘP BÀI THÀNH CÔNG</h2>
-        <p style="font-size:14px; color:var(--muted);">Bài làm của em đã được ghi nhận.</p>
-        <p style="font-size:13px; color:var(--muted); margin:8px 0 18px;">Nếu em vừa nộp nhầm, hãy chọn tiếp tục. Hệ thống sẽ kiểm tra thời gian và trạng thái ca thi trước khi mở lại bài.</p>
-        <button id="btnResumeSubmitted" class="btn-primary" style="margin:0 auto; min-width:220px;" onclick="resumeSubmittedExam()">TIẾP TỤC LÀM BÀI</button>
-        <p id="resumeSubmittedMsg" style="font-size:12px; color:var(--muted); margin-top:10px;"></p>
+        <p style="font-size:14px; color:var(--muted);">Bài làm của em đã được ghi nhận. Em có thể kết thúc tại đây.</p>
       </div>
     </div>
   </div>
@@ -1709,50 +1706,6 @@
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
 
-  // Học sinh yêu cầu mở lại bài đã nộp nhầm. Máy chủ là nơi quyết định
-  // lượt thi còn hợp lệ hay không; không tự ý mở bài chỉ bằng JavaScript.
-  async function resumeSubmittedExam() {
-    const btn = document.getElementById("btnResumeSubmitted");
-    const msg = document.getElementById("resumeSubmittedMsg");
-    if (!currentAttemptId || !currentStudent || !APPS_SCRIPT_URL) {
-      if (msg) msg.textContent = "Không thể xác định lượt thi. Em hãy báo giáo viên.";
-      return;
-    }
-    if (btn) { btn.disabled = true; btn.textContent = "ĐANG KIỂM TRA..."; }
-    if (msg) msg.textContent = "";
-    try {
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "resumeSubmittedExam",
-          attemptId: currentAttemptId,
-          clientToken: getClientToken()
-        })
-      });
-      const data = await res.json();
-      if (!data.ok) {
-        if (msg) msg.textContent = data.error || "Không thể tiếp tục làm bài.";
-        return;
-      }
-      currentExam = data.exam;
-      currentStepIdx = Math.max(0, Math.min(30, Number(data.currentStep || 1) - 1));
-      remainingSec = Number(data.remainingSec);
-      violationCount = Number(data.violations || 0);
-      answersMcq = data.savedMcq || {};
-      answersTf = data.savedTf || {};
-      answerEssay = data.savedEssay || "";
-      submitInProgress = false;
-      timerExpiredHandled = false;
-      examActive = true;
-      document.getElementById("viewResult").classList.remove("active");
-      enterExamUI();
-      showBtxToast("Đã mở lại bài làm. Em hãy tiếp tục trong thời gian còn lại.");
-    } catch (err) {
-      if (msg) msg.textContent = "Lỗi kết nối. Em hãy thử lại hoặc báo giáo viên.";
-    } finally {
-      if (btn) { btn.disabled = false; btn.textContent = "TIẾP TỤC LÀM BÀI"; }
-    }
-  }
 
   // =========================================================================
   // QUẢN TRỊ GIÁO VIÊN
