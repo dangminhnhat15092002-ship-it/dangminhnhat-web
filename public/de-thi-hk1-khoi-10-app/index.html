@@ -1321,25 +1321,58 @@
 
   function showViolationWarning(msg) { showBtxToast(msg); }
 
-  // ĐẾM NGƯỢC 45 PHÚT
+  // ĐẾM NGƯỢC: chỉ duy trì MỘT bộ đếm cho mỗi lượt thi.
+  let timerExpiredHandled = false;
+  let submitInProgress = false;
+
   function startCountdown() {
+    // Tránh tạo nhiều interval khi khôi phục bài hoặc nộp bài lỗi mạng.
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    timerExpiredHandled = false;
+
+    // Dữ liệu thời gian không hợp lệ/thiếu không được ép thành NaN (NaN--)
+    // rồi làm bộ đếm chạy sai. Lượt thi mới mặc định 45 phút.
+    if (!Number.isFinite(Number(remainingSec)) || remainingSec === null || remainingSec === "") {
+      remainingSec = 45 * 60;
+    } else {
+      remainingSec = Math.max(0, Math.floor(Number(remainingSec)));
+    }
     updateTimerDisplay();
+
+    if (remainingSec <= 0) {
+      handleLocalTimeUp();
+      return;
+    }
+
     timerInterval = setInterval(() => {
-      remainingSec--;
-      updateTimerDisplay();
-      if (remainingSec <= 0) {
+      if (!examActive) {
         clearInterval(timerInterval);
-        showBtxDialog({title:"Đã hết thời gian làm bài",message:"Hệ thống đang tự động thu bài của em.",icon:"⏱"}).then(()=>submitExamFinal());
+        timerInterval = null;
+        return;
       }
+      remainingSec = Math.max(0, Number(remainingSec) - 1);
+      updateTimerDisplay();
+      if (remainingSec <= 0) handleLocalTimeUp();
     }, 1000);
   }
 
+  function handleLocalTimeUp() {
+    if (timerExpiredHandled || submitInProgress || !examActive) return;
+    timerExpiredHandled = true;
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    // Không dùng hộp thoại chặn thao tác: tự nộp bài ngay, tránh modal bị lặp/treo.
+    submitExamFinal();
+  }
+
   function updateTimerDisplay() {
-    const m = Math.floor(Math.max(0, remainingSec) / 60);
-    const s = Math.max(0, remainingSec) % 60;
+    const m = Math.floor(Math.max(0, Number(remainingSec) || 0) / 60);
+    const s = Math.max(0, Number(remainingSec) || 0) % 60;
     const el = document.getElementById("timerDisplay");
+    if (!el) return;
     el.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-    if (remainingSec <= 300) el.classList.add("danger");
+    el.classList.toggle("danger", remainingSec <= 300);
   }
 
   // RENDER CÂU HỎI HIỆN TẠI
@@ -1611,8 +1644,11 @@
   }
 
   async function submitExamFinal() {
+    if (submitInProgress) return;
+    submitInProgress = true;
     examActive = false;
-    clearInterval(timerInterval);
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
     showBtxToast("Đang gửi bài làm lên hệ thống. Vui lòng chờ...");
 
     if (!APPS_SCRIPT_URL) {
@@ -1640,11 +1676,13 @@
       } else if (data.locked || data.timeUp || data.forceStop) {
         handleServerStop(data);
       } else {
+        submitInProgress = false;
         examActive = true;
         startCountdown();
         showBtxDialog({title:"Chưa nộp được bài",message:"Lỗi khi nộp bài: "+data.error+"\\n\\nBài làm vẫn được giữ lại. Em hãy thử lại hoặc báo giáo viên.",icon:"!"});
       }
     } catch (e) {
+      submitInProgress = false;
       examActive = true;
       startCountdown();
       showBtxDialog({title:"Mất kết nối khi nộp bài",message:"Bài làm vẫn được giữ trên trang. Em hãy giữ nguyên màn hình và báo giáo viên hỗ trợ.",icon:"!"});
