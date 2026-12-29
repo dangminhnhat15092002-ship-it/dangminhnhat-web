@@ -1363,7 +1363,7 @@
     if (timerInterval) clearInterval(timerInterval);
     timerInterval = null;
     // Không dùng hộp thoại chặn thao tác: tự nộp bài ngay, tránh modal bị lặp/treo.
-    submitExamFinal();
+    submitExamFinal(true);
   }
 
   function updateTimerDisplay() {
@@ -1643,7 +1643,7 @@
     if (ok) await submitExamFinal();
   }
 
-  async function submitExamFinal() {
+  async function submitExamFinal(isAutoTimeUp = false) {
     if (submitInProgress) return;
     submitInProgress = true;
     examActive = false;
@@ -1652,7 +1652,11 @@
     showBtxToast("Đang gửi bài làm lên hệ thống. Vui lòng chờ...");
 
     if (!APPS_SCRIPT_URL) {
-      showResultScreen(0, 0, 0);
+      submitInProgress = false;
+      examActive = true;
+      if (remainingSec > 0) startCountdown();
+      else { timerExpiredHandled = true; updateTimerDisplay(); }
+      showBtxDialog({title:"Chưa kết nối máy chủ",message:"Không thể xác nhận đã nộp bài vì máy chủ chưa kết nối. Bài làm vẫn được giữ trên trang; hãy thử lại hoặc báo giáo viên.",icon:"!"});
       return;
     }
 
@@ -1678,14 +1682,16 @@
       } else {
         submitInProgress = false;
         examActive = true;
-        startCountdown();
+        if (remainingSec > 0) startCountdown();
+        else { timerExpiredHandled = true; updateTimerDisplay(); }
         showBtxDialog({title:"Chưa nộp được bài",message:"Lỗi khi nộp bài: "+data.error+"\\n\\nBài làm vẫn được giữ lại. Em hãy thử lại hoặc báo giáo viên.",icon:"!"});
       }
     } catch (e) {
       submitInProgress = false;
       examActive = true;
-      startCountdown();
-      showBtxDialog({title:"Mất kết nối khi nộp bài",message:"Bài làm vẫn được giữ trên trang. Em hãy giữ nguyên màn hình và báo giáo viên hỗ trợ.",icon:"!"});
+      if (remainingSec > 0) startCountdown();
+      else { timerExpiredHandled = true; updateTimerDisplay(); }
+      showBtxDialog({title:"Mất kết nối khi nộp bài",message:"Bài làm vẫn được giữ trên trang. Em hãy thử bấm nộp lại khi có mạng hoặc báo giáo viên hỗ trợ.",icon:"!"});
     }
   }
 
